@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>BHEY-AI — Ngobrol, Create & Chill</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a1a;
+      --panel: #151528;
+      --panel2: #1a1a2e;
+      --purple: #a855f7;
+      --cyan: #00f0ff;
+      --muted: #a7a7bd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 22px 14px;
+      background: radial-gradient(ellipse at top, #171333 0%, var(--bg) 55%);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    header {
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+
+    .logo {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--purple);
+      text-shadow: 0 0 15px #a855f788;
+    }
+
+    .logo span {
+      color: var(--cyan);
+      text-shadow: 0 0 15px #00f0ff88;
+    }
+
+    .tagline {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .energy {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--panel2);
+      border: 1px solid #00f0ff88;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .energy strong { color: var(--cyan); }
+
+    button { font: inherit; cursor: pointer; }
+
+    .ad-button {
+      border: 0;
+      border-radius: 9px;
+      background: var(--cyan);
+      color: #07121b;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-button {
+      min-height: 46px;
+      padding: 9px 5px;
+      border: 1px solid #a855f777;
+      border-radius: 12px;
+      background: var(--panel2);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tab-button.active {
+      background: var(--purple);
+      border-color: var(--cyan);
+    }
+
+    .panel {
+      padding: 17px;
+      min-height: 300px;
+      border: 1px solid #29294a;
+      border-radius: 17px;
+      background: linear-gradient(160deg, #17172e, #111122);
+    }
+
+    .panel[hidden] { display: none; }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .hint {
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #dedeee;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 135px;
+      padding: 13px 12px;
+      border: 1px solid #48486b;
+      border-radius: 10px;
+      background: #222244;
+      color: white;
+      font-size: 14px;
+      line-height: 1.5;
+      font-family: Arial, sans-serif;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .description-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .prompt-guide {
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #222244;
+      color: #d7d7e8;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .prompt-guide strong {
+      color: var(--cyan);
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 15px;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--cyan);
+      color: #07121b;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .primary:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .result {
+      margin-top: 18px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .result img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 12px;
+      border-radius: 13px;
+      box-shadow: 0 0 16px #00f0ff33;
+    }
+
+    .download {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 11px 15px;
+      border-radius: 9px;
+      background: var(--purple);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .notice {
+      padding: 13px;
+      border-radius: 10px;
+      background: #222244;
+      color: #d7d7e8;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .ad-slot {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px dashed #555577;
+      border-radius: 12px;
+      background: #111122;
+      color: #9999b3;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .status {
+      min-height: 20px;
+      color: var(--cyan);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 360px) {
+      .logo { font-size: 30px; }
+      .tab-button { font-size: 11px; }
+      .energy { padding: 11px; }
+    }
+  </style>
+</head>
+
+<body>
+<main class="app">
+
+  <header>
+    <div class="logo">BHEY<span>-AI</span></div>
+    <div class="tagline">Your Santai AI Buddy — Ngobrol, Create & Chill</div>
+  </header>
+
+  <section class="energy">
+    <div>⚡ Energy: <strong id="energyValue">10</strong></div>
+    <button class="ad-button" id="watchAdButton" type="button">
+      ▶ Isi Energy +5
+    </button>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab-button active" data-tab="image" type="button">
+      🎨 Buat Gambar
+    </button>
+    <button class="tab-button" data-tab="chat" type="button">
+      💬 Chat AI
+    </button>
+    <button class="tab-button" data-tab="gif" type="button">
+      ✨ Make GIF
+    </button>
+  </nav>
+
+  <!-- IMAGE GENERATOR -->
+  <section class="panel" id="imagePanel">
+
+    <h2>🎨 BHEY Studio</h2>
+
+    <p class="hint">
+      Ubah ide dan imajinasimu menjadi gambar.
+      Ceritakan gambar yang ingin kamu buat.
+    </p>
+
+    <form id="imageForm">
+
+      <label class="field-label" for="imagePrompt">
+        📝 Deskripsi Gambar
+      </label>
+
+      <textarea
+        id="imagePrompt"
+        maxlength="1000"
+        placeholder="Contoh: Seekor kucing oren memakai jas astronot, berdiri di permukaan bulan dengan bumi terlihat besar di belakangnya..."
+        required
+      ></textarea>
+
+      <div class="description-info">
+        <span>Jelaskan gambar sedetail mungkin.</span>
+        <span id="characterCount">0 / 1000</span>
+      </div>
+
+      <div class="prompt-guide">
+        <strong>💡 Tips membuat deskripsi:</strong><br>
+        1. Objek utama: apa yang ingin dibuat?<br>
+        2. Aktivitas: apa yang sedang dilakukan?<br>
+        3. Latar tempat: di mana lokasinya?<br>
+        4. Suasana: seperti apa suasananya?<br>
+        5. Detail: warna, pakaian, pencahayaan, dan lainnya.
+      </div>
+
+      <button class="primary" id="generateButton" type="submit">
+        🎨 Generate Gambar · 2 Energy
+      </button>
+
+    </form>
+
+    <div class="result" id="imageResult" aria-live="polite"></div>
+
+    <p class="small">
+      Ukuran gambar saat ini 1:1 (persegi).
+      Pembuatan gambar menggunakan layanan pihak ketiga melalui internet.
+      Ketersediaan layanan mengikuti penyedia tersebut.
+    </p>
+
+  </section>
+
+  <!-- CHAT AI -->
+  <section class="panel" id="chatPanel" hidden>
+    <h2>💬 BHEY Chat</h2>
+
+    <div class="notice">
+      🚧 <strong>Chat AI sedang dikembangkan.</strong><br><br>
+      Kami sedang menyiapkan pengalaman percakapan
+      yang lebih cerdas dan personal.<br><br>
+      Tunggu kehadiran BHEY sebagai teman ngobrolmu!
+    </div>
+  </section>
+
+  <!-- GIF MAKER -->
+  <section class="panel" id="gifPanel" hidden>
+    <h2>✨ BHEY GIF Maker</h2>
+
+    <div class="notice">
+      🚧 <strong>GIF Maker masih dalam tahap rancangan.</strong><br><br>
+      Fitur ini akan dikembangkan setelah
+      BHEY Studio dan aplikasi Android siap.
+    </div>
+  </section>
+
+  <aside class="ad-slot">
+    📢 <strong>RUANG IKLAN BHEY-AI</strong><br>
+    Area ini masih contoh tampilan.
+    Belum menayangkan iklan sungguhan.
+  </aside>
+
+  <p class="small">
+    BHEY-AI versi prototipe.
+    Energy dan pengisiannya masih simulasi lokal di perangkat.
+  </p>
+
+</main>
+
+<script>
+(() => {
+
+  const ENERGY_KEY = "bhey_energy_v2";
+  const DEFAULT_ENERGY = 10;
+  const IMAGE_COST = 2;
+
+  let energy = readEnergy();
+  let requestTimer = null;
+  let requestFinished = true;
+
+  const energyValue = document.getElementById("energyValue");
+  const imageForm = document.getElementById("imageForm");
+  const promptInput = document.getElementById("imagePrompt");
+  const characterCount = document.getElementById("characterCount");
+  const generateButton = document.getElementById("generateButton");
+  const imageResult = document.getElementById("imageResult");
+
+  function readEnergy() {
+    try {
+      const saved = localStorage.getItem(ENERGY_KEY);
+
+      if (saved === null) return DEFAULT_ENERGY;
+
+      const number = Number(saved);
+
+      return Number.isFinite(number) && number >= 0
+        ? number
+        : DEFAULT_ENERGY;
+
+    } catch (_) {
+      return DEFAULT_ENERGY;
+    }
+  }
+
+  function saveEnergy() {
+    try {
+      localStorage.setItem(ENERGY_KEY, String(energy));
+    } catch (_) {}
+  }
+
+  function renderEnergy() {
+    energyValue.textContent = String(energy);
+    saveEnergy();
+  }
+
+  // Penghitung karakter deskripsi.
+  promptInput.addEventListener("input", () => {
+    characterCount.textContent =
+      promptInput.value.length + " / 1000";
+  });
+
+  // Navigasi menu.
+  function setTab(tabName) {
+
+    document.getElementById("imagePanel").hidden =
+      tabName !== "image";
+
+    document.getElementById("chatPanel").hidden =
+      tabName !== "chat";
+
+    document.getElementById("gifPanel").hidden =
+      tabName !== "gif";
+
+    document.querySelectorAll(".tab-button").forEach(button => {
+
+      const active = button.dataset.tab === tabName;
+
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+
+    });
+  }
+
+  document.querySelectorAll(".tab-button").forEach(button => {
+
+    button.addEventListener("click", () => {
+      setTab(button.dataset.tab);
+    });
+
+  });
+
+  // Simulasi pengisian Energy.
+  document.getElementById("watchAdButton").addEventListener("click", () => {
+
+    const button = document.getElementById("watchAdButton");
+
+    button.disabled = true;
+    button.textContent = "⏳ Simulasi...";
+
+    window.setTimeout(() => {
+
+      energy += 5;
+      renderEnergy();
+
+      button.disabled = false;
+      button.textContent = "▶ Isi Energy +5";
+
+      window.alert(
+        "Energy simulasi bertambah 5. Ini belum merupakan iklan sungguhan."
+      );
+
+    }, 1200);
+
+  });
+
+  function finishRequest() {
+
+    if (requestFinished) return;
+
+    requestFinished = true;
+
+    if (requestTimer !== null) {
+      window.clearTimeout(requestTimer);
+      requestTimer = null;
+    }
+
+    generateButton.disabled = false;
+    generateButton.textContent = "🎨 Generate Gambar · 2 Energy";
+  }
+
+  // Proses pembuatan gambar.
+  imageForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const prompt = promptInput.value.trim();
+
+    if (!prompt) {
+      window.alert("Tulis deskripsi gambar terlebih dahulu.");
+      promptInput.focus();
+      return;
+    }
+
+    if (energy < IMAGE_COST) {
+      window.alert(
+        'Energy belum cukup. Gunakan tombol "Isi Energy +5".'
+      );
+      return;
+    }
+
+    // Ukuran gambar tetap 1:1.
+    const width = 768;
+    const height = 768;
+
+    // Mengurangi Energy.
+    energy -= IMAGE_COST;
+    renderEnergy();
+
+    generateButton.disabled = true;
+    generateButton.textContent = "⏳ Sedang membuat gambar...";
+
+    imageResult.replaceChildren();
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent =
+      "✨ BHEY sedang membuat gambarmu. Mohon tunggu...";
+
+    imageResult.appendChild(status);
+
+    // Mengirim deskripsi asli tanpa tambahan gaya otomatis.
+    const params = new URLSearchParams({
+      width: String(width),
+      height: String(height),
+      seed: String(Math.floor(Math.random() * 1000000)),
+      nologo: "true"
+    });
+
+    const imageUrl =
+      "https://image.pollinations.ai/prompt/" +
+      encodeURIComponent(prompt) +
+      "?" + params.toString();
+
+    const image = new Image();
+
+    image.alt = "Hasil gambar BHEY-AI: " + prompt;
+
+    requestFinished = false;
+
+    // Batas waktu 90 detik.
+    requestTimer = window.setTimeout(() => {
+
+      if (requestFinished) return;
+
+      finishRequest();
+
+      energy += IMAGE_COST;
+      renderEnergy();
+
+      status.textContent =
+        "Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
+
+    }, 90000);
+
+    // Jika gambar berhasil dimuat.
+    image.onload = () => {
+
+      if (requestFinished) return;
+
+      finishRequest();
+
+      status.textContent = "✨ Gambar berhasil dimuat!";
+
+      imageResult.appendChild(image);
+
+      const link = document.createElement("a");
+
+      link.className = "download";
+      link.href = imageUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "📥 Buka / Simpan Gambar";
+
+      imageResult.appendChild(link);
+
+    };
+
+    // Jika gambar gagal dimuat.
+    image.onerror = () => {
+
+      if (requestFinished) return;
+
+      finishRequest();
+
+      energy += IMAGE_COST;
+      renderEnergy();
+
+      status.textContent =
+        "Gambar gagal dimuat. Energy dikembalikan. Layanan mungkin sedang sibuk atau tidak tersedia.";
+
+    };
+
+    image.src = imageUrl;
+
+  });
+
+  renderEnergy();
+
+})();
+</script>
+
+</body>
+</html>
