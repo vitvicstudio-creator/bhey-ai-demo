@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0a0a1a">
   <title>BHEY-AI — Ngobrol, Create & Chill</title>
 
+  <!-- Integrasi Resmi Telegram Mini App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
   <style>
     :root {
       color-scheme: dark;
@@ -22,7 +25,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 22px 14px;
+      padding: 22px 14px 40px;
       background: radial-gradient(ellipse at top, #171333 0%, var(--bg) 55%);
       color: white;
       font-family: Arial, sans-serif;
@@ -83,6 +86,11 @@
       padding: 10px 12px;
       font-weight: 800;
       font-size: 12px;
+    }
+
+    .ad-button:disabled {
+      opacity: .6;
+      cursor: wait;
     }
 
     .tabs {
@@ -167,6 +175,45 @@
       font-size: 11px;
     }
 
+    /* Opsi lanjutan (Gaya & Rasio) - Disimpan rapi untuk versi berikutnya */
+    .advanced-options {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #29294a;
+    }
+
+    .advanced-options[hidden] { display: none; }
+
+    .option-group {
+      margin-bottom: 12px;
+    }
+
+    .option-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-button {
+      padding: 7px 11px;
+      border: 1px solid #48486b;
+      border-radius: 999px;
+      background: #1b1b36;
+      color: #dcdcef;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chip-button.active {
+      background: #2b1d4d;
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
     .prompt-guide {
       margin-top: 13px;
       padding: 12px;
@@ -217,12 +264,18 @@
       display: inline-block;
       margin-top: 12px;
       padding: 11px 15px;
+      border: 0;
       border-radius: 9px;
       background: var(--purple);
       color: white;
       text-decoration: none;
       font-weight: 700;
       font-size: 13px;
+    }
+
+    .download:disabled {
+      opacity: .6;
+      cursor: wait;
     }
 
     .notice {
@@ -258,6 +311,34 @@
       color: var(--cyan);
       font-size: 13px;
       line-height: 1.5;
+    }
+
+    /* Toast Notifikasi Halus */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--cyan);
+      background: rgba(15, 15, 34, 0.96);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     @media (max-width: 360px) {
@@ -323,6 +404,28 @@
         <span id="characterCount">0 / 1000</span>
       </div>
 
+      <!-- Disimpan rapi untuk versi berikutnya (aktif jika SHOW_ADVANCED_OPTIONS = true) -->
+      <div class="advanced-options" id="advancedOptions" hidden>
+        <div class="option-group">
+          <span class="field-label">🎭 Gaya Gambar</span>
+          <div class="chip-row" id="styleChips">
+            <button class="chip-button active" data-style="raw" type="button">📝 Polos</button>
+            <button class="chip-button" data-style="photo" type="button">📸 Fotorealistis</button>
+            <button class="chip-button" data-style="anime" type="button">🎌 Anime</button>
+            <button class="chip-button" data-style="render3d" type="button">🧸 3D Render</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <span class="field-label">📐 Rasio Ukuran</span>
+          <div class="chip-row" id="ratioChips">
+            <button class="chip-button active" data-ratio="1:1" type="button">1:1 Persegi</button>
+            <button class="chip-button" data-ratio="16:9" type="button">16:9 Lanskap</button>
+            <button class="chip-button" data-ratio="9:16" type="button">9:16 Potret</button>
+          </div>
+        </div>
+      </div>
+
       <div class="prompt-guide">
         <strong>💡 Tips membuat deskripsi:</strong><br>
         1. Objek utama: apa yang ingin dibuat?<br>
@@ -367,7 +470,7 @@
     <div class="notice">
       🚧 <strong>GIF Maker masih dalam tahap rancangan.</strong><br><br>
       Fitur ini akan dikembangkan setelah
-      BHEY Studio dan aplikasi Android siap.
+      BHEY Studio siap.
     </div>
   </section>
 
@@ -384,36 +487,103 @@
 
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (() => {
 
+  // =========================================================
+  // KONFIGURASI BHEY-AI
+  // =========================================================
   const ENERGY_KEY = "bhey_energy_v2";
   const DEFAULT_ENERGY = 10;
   const IMAGE_COST = 2;
 
+  // Ubah menjadi true di versi berikutnya untuk memunculkan pilihan Gaya & Rasio
+  const SHOW_ADVANCED_OPTIONS = false;
+
+  // Opsional: Isi dengan Publishable Key (pk_...) gratis dari enter.pollinations.ai
+  // untuk memakai server gen.pollinations.ai (model=flux penuh, 1024x1024, tanpa watermark).
+  // JANGAN PERNAH menaruh Secret Key (sk_...) di file HTML ini!
+  const POLLINATIONS_PK_KEY = "";
+
+  // Preset Gaya (siap dipakai saat SHOW_ADVANCED_OPTIONS = true)
+  const STYLE_SUFFIX = {
+    raw: "",
+    photo: ", photorealistic photography, natural lighting, sharp focus, 8k detail, natural anatomy",
+    anime: ", high quality anime illustration, clean lineart, vibrant colors, studio lighting",
+    render3d: ", 3d stylized character render, soft studio lighting, smooth textures, pixar style"
+  };
+
+  // Preset Rasio (siap dipakai saat SHOW_ADVANCED_OPTIONS = true)
+  const RATIO_DIMENSIONS = {
+    "1:1":  { legacy: [768, 768],  pro: [1024, 1024] },
+    "16:9": { legacy: [768, 432],  pro: [1280, 720] },
+    "9:16": { legacy: [432, 768],  pro: [720, 1280] }
+  };
+
+  const NEGATIVE_PROMPT =
+    "blurry, out of focus, ugly, deformed, bad anatomy, extra limbs, extra legs, extra fingers, mutated, distorted, poorly drawn hands, worst quality";
+
   let energy = readEnergy();
   let requestTimer = null;
   let requestFinished = true;
+  let toastTimer = null;
+  let selectedStyle = "raw";
+  let selectedRatio = "1:1";
 
   const energyValue = document.getElementById("energyValue");
+  const watchAdButton = document.getElementById("watchAdButton");
   const imageForm = document.getElementById("imageForm");
   const promptInput = document.getElementById("imagePrompt");
   const characterCount = document.getElementById("characterCount");
+  const advancedOptions = document.getElementById("advancedOptions");
   const generateButton = document.getElementById("generateButton");
   const imageResult = document.getElementById("imageResult");
+  const toastEl = document.getElementById("toast");
 
+  // =========================================================
+  // INISIALISASI TELEGRAM MINI APP
+  // =========================================================
+  function initTelegramApp() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg) return;
+    try {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.setHeaderColor === "function") {
+        tg.setHeaderColor("#0a0a1a");
+      }
+      if (typeof tg.setBackgroundColor === "function") {
+        tg.setBackgroundColor("#0a0a1a");
+      }
+    } catch (_) {}
+  }
+
+  // =========================================================
+  // TOAST NOTIFIKASI HALUS
+  // =========================================================
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    if (toastTimer !== null) {
+      window.clearTimeout(toastTimer);
+    }
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove("show");
+      toastTimer = null;
+    }, 3000);
+  }
+
+  // =========================================================
+  // SISTEM ENERGY
+  // =========================================================
   function readEnergy() {
     try {
       const saved = localStorage.getItem(ENERGY_KEY);
-
       if (saved === null) return DEFAULT_ENERGY;
-
       const number = Number(saved);
-
-      return Number.isFinite(number) && number >= 0
-        ? number
-        : DEFAULT_ENERGY;
-
+      return Number.isFinite(number) && number >= 0 ? number : DEFAULT_ENERGY;
     } catch (_) {
       return DEFAULT_ENERGY;
     }
@@ -430,70 +600,71 @@
     saveEnergy();
   }
 
+  // =========================================================
+  // OPSI GAYA & RASIO (SIAP PAKAI DI VERSI BERIKUTNYA)
+  // =========================================================
+  if (SHOW_ADVANCED_OPTIONS) {
+    advancedOptions.hidden = false;
+  }
+
+  document.querySelectorAll("#styleChips .chip-button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedStyle = button.dataset.style || "raw";
+      document.querySelectorAll("#styleChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+    });
+  });
+
+  document.querySelectorAll("#ratioChips .chip-button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedRatio = button.dataset.ratio || "1:1";
+      document.querySelectorAll("#ratioChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+    });
+  });
+
   // Penghitung karakter deskripsi.
   promptInput.addEventListener("input", () => {
-    characterCount.textContent =
-      promptInput.value.length + " / 1000";
+    characterCount.textContent = promptInput.value.length + " / 1000";
   });
 
   // Navigasi menu.
   function setTab(tabName) {
-
-    document.getElementById("imagePanel").hidden =
-      tabName !== "image";
-
-    document.getElementById("chatPanel").hidden =
-      tabName !== "chat";
-
-    document.getElementById("gifPanel").hidden =
-      tabName !== "gif";
+    document.getElementById("imagePanel").hidden = tabName !== "image";
+    document.getElementById("chatPanel").hidden = tabName !== "chat";
+    document.getElementById("gifPanel").hidden = tabName !== "gif";
 
     document.querySelectorAll(".tab-button").forEach(button => {
-
       const active = button.dataset.tab === tabName;
-
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
-
     });
   }
 
   document.querySelectorAll(".tab-button").forEach(button => {
-
-    button.addEventListener("click", () => {
-      setTab(button.dataset.tab);
-    });
-
+    button.addEventListener("click", () => setTab(button.dataset.tab));
   });
 
   // Simulasi pengisian Energy.
-  document.getElementById("watchAdButton").addEventListener("click", () => {
-
-    const button = document.getElementById("watchAdButton");
-
-    button.disabled = true;
-    button.textContent = "⏳ Simulasi...";
+  watchAdButton.addEventListener("click", () => {
+    watchAdButton.disabled = true;
+    watchAdButton.textContent = "⏳ Simulasi...";
 
     window.setTimeout(() => {
-
       energy += 5;
       renderEnergy();
 
-      button.disabled = false;
-      button.textContent = "▶ Isi Energy +5";
+      watchAdButton.disabled = false;
+      watchAdButton.textContent = "▶ Isi Energy +5";
 
-      window.alert(
-        "Energy simulasi bertambah 5. Ini belum merupakan iklan sungguhan."
-      );
-
+      showToast("⚡ Energy +5 berhasil diisi! (Mode simulasi lokal)");
     }, 1200);
-
   });
 
   function finishRequest() {
-
     if (requestFinished) return;
-
     requestFinished = true;
 
     if (requestTimer !== null) {
@@ -505,29 +676,87 @@
     generateButton.textContent = "🎨 Generate Gambar · 2 Energy";
   }
 
+  // Bangun URL Pollinations (otomatis pilih gen.pollinations.ai jika pk_ diisi)
+  function buildImageUrl(rawPrompt) {
+    const pkKey = POLLINATIONS_PK_KEY.trim();
+    const activeStyle = SHOW_ADVANCED_OPTIONS ? selectedStyle : "raw";
+    const activeRatio = SHOW_ADVANCED_OPTIONS ? selectedRatio : "1:1";
+    const finalPrompt = rawPrompt + (STYLE_SUFFIX[activeStyle] || "");
+    const dims = RATIO_DIMENSIONS[activeRatio] || RATIO_DIMENSIONS["1:1"];
+    const seed = String(Math.floor(Math.random() * 1000000));
+
+    if (pkKey) {
+      const [width, height] = dims.pro;
+      const params = new URLSearchParams({
+        model: "flux",
+        width: String(width),
+        height: String(height),
+        seed: seed,
+        nologo: "true",
+        enhance: "true",
+        quality: "high",
+        negative_prompt: NEGATIVE_PROMPT,
+        key: pkKey
+      });
+      return "https://gen.pollinations.ai/image/" + encodeURIComponent(finalPrompt) + "?" + params.toString();
+    }
+
+    const [width, height] = dims.legacy;
+    const params = new URLSearchParams({
+      model: "flux",
+      width: String(width),
+      height: String(height),
+      seed: seed,
+      nologo: "true",
+      enhance: "true",
+      safe: "true"
+    });
+    return "https://image.pollinations.ai/prompt/" + encodeURIComponent(finalPrompt) + "?" + params.toString();
+  }
+
+  // Unduh gambar langsung (fallback buka tab baru jika WebView membatasi blob)
+  async function downloadImage(url, button) {
+    button.disabled = true;
+    button.textContent = "⏳ Menyiapkan file...";
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Fetch failed");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = "bhey-ai-" + Date.now() + ".png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+      showToast("📥 Gambar berhasil diunduh!");
+    } catch (_) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      showToast("🖼️ Gambar dibuka di tab baru. Tekan lama gambar untuk menyimpan.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "📥 Simpan Gambar";
+    }
+  }
+
   // Proses pembuatan gambar.
   imageForm.addEventListener("submit", event => {
-
     event.preventDefault();
 
-    const prompt = promptInput.value.trim();
+    if (!requestFinished) return;
 
+    const prompt = promptInput.value.trim();
     if (!prompt) {
-      window.alert("Tulis deskripsi gambar terlebih dahulu.");
+      showToast("📝 Tulis deskripsi gambar terlebih dahulu.");
       promptInput.focus();
       return;
     }
 
     if (energy < IMAGE_COST) {
-      window.alert(
-        'Energy belum cukup. Gunakan tombol "Isi Energy +5".'
-      );
+      showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
       return;
     }
-
-    // Ukuran gambar tetap 1:1.
-    const width = 768;
-    const height = 768;
 
     // Mengurangi Energy.
     energy -= IMAGE_COST;
@@ -540,87 +769,63 @@
 
     const status = document.createElement("p");
     status.className = "status";
-    status.textContent =
-      "✨ BHEY sedang membuat gambarmu. Mohon tunggu...";
-
+    status.textContent = "✨ BHEY sedang melukis dengan model Flux. Mohon tunggu...";
     imageResult.appendChild(status);
 
-    // Mengirim deskripsi asli tanpa tambahan gaya otomatis.
-    const params = new URLSearchParams({
-      width: String(width),
-      height: String(height),
-      seed: String(Math.floor(Math.random() * 1000000)),
-      nologo: "true"
-    });
-
-    const imageUrl =
-      "https://image.pollinations.ai/prompt/" +
-      encodeURIComponent(prompt) +
-      "?" + params.toString();
-
+    const imageUrl = buildImageUrl(prompt);
     const image = new Image();
-
     image.alt = "Hasil gambar BHEY-AI: " + prompt;
 
     requestFinished = false;
 
     // Batas waktu 90 detik.
     requestTimer = window.setTimeout(() => {
-
       if (requestFinished) return;
 
+      image.onload = null;
+      image.onerror = null;
       finishRequest();
 
       energy += IMAGE_COST;
       renderEnergy();
 
       status.textContent =
-        "Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
-
+        "⏳ Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
     }, 90000);
 
     // Jika gambar berhasil dimuat.
     image.onload = () => {
-
       if (requestFinished) return;
-
       finishRequest();
 
-      status.textContent = "✨ Gambar berhasil dimuat!";
-
+      status.textContent = "✨ Gambar berhasil dibuat!";
       imageResult.appendChild(image);
 
-      const link = document.createElement("a");
+      const downloadBtn = document.createElement("button");
+      downloadBtn.type = "button";
+      downloadBtn.className = "download";
+      downloadBtn.textContent = "📥 Simpan Gambar";
+      downloadBtn.addEventListener("click", () => downloadImage(imageUrl, downloadBtn));
 
-      link.className = "download";
-      link.href = imageUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "📥 Buka / Simpan Gambar";
-
-      imageResult.appendChild(link);
-
+      imageResult.appendChild(downloadBtn);
     };
 
     // Jika gambar gagal dimuat.
     image.onerror = () => {
-
       if (requestFinished) return;
-
       finishRequest();
 
       energy += IMAGE_COST;
       renderEnergy();
 
       status.textContent =
-        "Gambar gagal dimuat. Energy dikembalikan. Layanan mungkin sedang sibuk atau tidak tersedia.";
-
+        "❌ Gambar gagal dimuat. Energy dikembalikan. Layanan mungkin sedang sibuk atau coba lagi sebentar.";
     };
 
     image.src = imageUrl;
-
   });
 
+  initTelegramApp();
   renderEnergy();
 
 })();
