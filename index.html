@@ -488,6 +488,1342 @@
     </button>
   </section>
 
+  <!-- KONEKSI AKSES AI (GOOGLE / GITHUB VIA POLLINATIONS) -->
+  <section class="auth-card" aria-live="polite">
+    <div class="auth-top">
+      <div class="auth-status" id="authStatus">
+        🔒 <strong>Aktifkan Akses AI</strong><br>
+        Login cepat pakai <strong>Google / GitHub</strong> (via Pollinations).
+      </div>
+      <button class="auth-button" id="connectButton" type="button">
+        🔑 Aktifkan AI
+      </button>
+    </div>
+
+    <div class="auth-sub">
+      <button class="link-toggle" id="toggleManualKeyBtn" type="button">
+        Pakai key sk_ manual
+      </button>
+      <span style="font-size: 11px; color: var(--muted);">Login cepat · Gratis</span>
+    </div>
+    <div class="manual-key-box" id="manualKeyBox" hidden>
+      <div class="manual-key-row">
+        <input
+          class="manual-key-input"
+          id="manualKeyInput"
+          type="password"
+          placeholder="pk_HTYlfwbwHN0XWXa5"
+          autocomplete="off"
+        >
+        <button class="manual-key-save" id="saveManualKeyBtn" type="button">
+          Pakai
+        </button>
+      </div>
+      <div class="auth-hint" id="redirectUriHint"></div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab-button active" data-tab="image" type="button">
+      🎨 Buat Gambar
+    </button>
+    <button class="tab-button" data-tab="chat" type="button">
+      💬 Chat AI
+    </button>
+    <button class="tab-button" data-tab="gif" type="button">
+      ✨ Make GIF
+    </button>
+  </nav>
+
+  <!-- IMAGE GENERATOR -->
+  <section class="panel" id="imagePanel">
+
+    <h2>🎨 BHEY Studio</h2>
+
+    <p class="hint">
+      Ubah ide dan imajinasimu menjadi gambar.
+      Ceritakan gambar yang ingin kamu buat.
+    </p>
+
+    <form id="imageForm">
+
+      <label class="field-label" for="imagePrompt">
+        📝 Deskripsi Gambar
+      </label>
+
+      <textarea
+        id="imagePrompt"
+        maxlength="1000"
+        placeholder="Contoh: Seekor kucing oren memakai jas astronot, berdiri di permukaan bulan dengan bumi terlihat besar di belakangnya..."
+        required
+      ></textarea>
+
+      <div class="description-info">
+        <span>Jelaskan gambar sedetail mungkin.</span>
+        <span id="characterCount">0 / 1000</span>
+      </div>
+
+      <!-- Disimpan rapi untuk versi berikutnya (aktif jika SHOW_ADVANCED_OPTIONS = true) -->
+      <div class="advanced-options" id="advancedOptions" hidden>
+        <div class="option-group">
+          <span class="field-label">🎭 Gaya Gambar</span>
+          <div class="chip-row" id="styleChips">
+            <button class="chip-button active" data-style="raw" type="button">📝 Polos</button>
+            <button class="chip-button" data-style="photo" type="button">📸 Fotorealistis</button>
+            <button class="chip-button" data-style="anime" type="button">🎌 Anime</button>
+            <button class="chip-button" data-style="render3d" type="button">🧸 3D Render</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <span class="field-label">📐 Rasio Ukuran</span>
+          <div class="chip-row" id="ratioChips">
+            <button class="chip-button active" data-ratio="1:1" type="button">1:1 Persegi</button>
+            <button class="chip-button" data-ratio="16:9" type="button">16:9 Lanskap</button>
+            <button class="chip-button" data-ratio="9:16" type="button">9:16 Potret</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-guide">
+        <strong>💡 Tips membuat deskripsi:</strong><br>
+        1. Objek utama: apa yang ingin dibuat?<br>
+        2. Aktivitas: apa yang sedang dilakukan?<br>
+        3. Latar tempat: di mana lokasinya?<br>
+        4. Suasana: seperti apa suasananya?<br>
+        5. Detail: warna, pakaian, pencahayaan, dan lainnya.
+      </div>
+
+      <button class="primary" id="generateButton" type="submit">
+        🎨 Generate Gambar · 2 Energy
+      </button>
+
+    </form>
+
+    <div class="result" id="imageResult" aria-live="polite"></div>
+
+    <p class="small">
+      Ukuran gambar saat ini 1:1 (persegi, 1024×1024).
+      Jika login Google di dalam Telegram terkendala, buka BHEY-AI lewat browser HP (Chrome/Safari) atau pilih GitHub.
+    </p>
+
+  </section>
+
+  <!-- CHAT AI -->
+  <section class="panel" id="chatPanel" hidden>
+    <h2>💬 BHEY Chat</h2>
+
+    <div class="notice">
+      🚧 <strong>Chat AI sedang dikembangkan.</strong><br><br>
+      Kami sedang menyiapkan pengalaman percakapan
+      yang lebih cerdas dan personal.<br><br>
+      Tunggu kehadiran BHEY sebagai teman ngobrolmu!
+    </div>
+  </section>
+
+  <!-- GIF MAKER -->
+  <section class="panel" id="gifPanel" hidden>
+    <h2>✨ BHEY GIF Maker</h2>
+
+    <div class="notice">
+      🚧 <strong>GIF Maker masih dalam tahap rancangan.</strong><br><br>
+      Fitur ini akan dikembangkan setelah
+      BHEY Studio siap.
+    </div>
+  </section>
+
+  <aside class="ad-slot">
+    📢 <strong>RUANG IKLAN BHEY-AI</strong><br>
+    Area ini masih contoh tampilan.
+    Belum menayangkan iklan sungguhan.
+  </aside>
+
+  <p class="small">
+    BHEY-AI versi prototipe.
+    Energy dan pengisiannya masih simulasi lokal di perangkat.
+  </p>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+
+  // =========================================================
+  // KONFIGURASI BHEY-AI
+  // =========================================================
+  const ENERGY_KEY = "bhey_energy_v2";
+  const DEFAULT_ENERGY = 10;
+  const IMAGE_COST = 2;
+
+  // Ubah menjadi true di versi berikutnya untuk memunculkan pilihan Gaya & Rasio
+  const SHOW_ADVANCED_OPTIONS = false;
+
+  // Publishable App Key (client_id untuk Pollinations BYOP OAuth)
+  // Pastikan Redirect URI di https://enter.pollinations.ai cocok dengan URL halaman ini!
+  const POLLINATIONS_PK_KEY = "pk_HTYlfwbwHN0XWXa5";
+
+  const SESSION_TOKEN_KEY = "bhey_polli_sk";
+  const OAUTH_STATE_KEY = "bhey_polli_oauth_state";
+  const OAUTH_VERIFIER_KEY = "bhey_polli_oauth_verifier";
+  const OAUTH_REDIRECT_KEY = "bhey_polli_oauth_redirect";
+
+  // Preset Gaya (siap dipakai saat SHOW_ADVANCED_OPTIONS = true)
+  const STYLE_SUFFIX = {
+    raw: "",
+    photo: ", photorealistic photography, natural lighting, sharp focus, 8k detail, natural anatomy",
+    anime: ", high quality anime illustration, clean lineart, vibrant colors, studio lighting",
+    render3d: ", 3d stylized character render, soft studio lighting, smooth textures, pixar style"
+  };
+
+  // Preset Rasio (siap dipakai saat SHOW_ADVANCED_OPTIONS = true)
+  const RATIO_DIMENSIONS = {
+    "1:1":  [1024, 1024],
+    "16:9": [1280, 720],
+    "9:16": [720, 1280]
+  };
+
+  const NEGATIVE_PROMPT =
+    "blurry, out of focus, ugly, deformed, bad anatomy, extra limbs, extra legs, extra fingers, mutated, distorted, poorly drawn hands, worst quality";
+
+  let energy = readEnergy();
+  let activeAbortController = null;
+  let requestTimer = null;
+  let requestFinished = true;
+  let toastTimer = null;
+  let currentObjectUrl = null;
+  let selectedStyle = "raw";
+  let selectedRatio = "1:1";
+
+  const energyValue = document.getElementById("energyValue");
+  const watchAdButton = document.getElementById("watchAdButton");
+  const authStatusEl = document.getElementById("authStatus");
+  const connectButton = document.getElementById("connectButton");
+  const toggleManualKeyBtn = document.getElementById("toggleManualKeyBtn");
+  const manualKeyBox = document.getElementById("manualKeyBox");
+  const manualKeyInput = document.getElementById("manualKeyInput");
+  const saveManualKeyBtn = document.getElementById("saveManualKeyBtn");
+  const redirectUriHint = document.getElementById("redirectUriHint");
+  const imageForm = document.getElementById("imageForm");
+  const promptInput = document.getElementById("imagePrompt");
+  const characterCount = document.getElementById("characterCount");
+  const advancedOptions = document.getElementById("advancedOptions");
+  const generateButton = document.getElementById("generateButton");
+  const imageResult = document.getElementById("imageResult");
+  const toastEl = document.getElementById("toast");
+
+  // =========================================================
+  // INISIALISASI TELEGRAM MINI APP
+  // =========================================================
+  function initTelegramApp() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg) return;
+    try {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.setHeaderColor === "function") {
+        tg.setHeaderColor("#0a0a1a");
+      }
+      if (typeof tg.setBackgroundColor === "function") {
+        tg.setBackgroundColor("#0a0a1a");
+      }
+    } catch (_) {}
+  }
+
+  // =========================================================
+  // TOAST NOTIFIKASI HALUS
+  // =========================================================
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    if (toastTimer !== null) {
+      window.clearTimeout(toastTimer);
+    }
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove("show");
+      toastTimer = null;
+    }, 3500);
+  }
+
+  // =========================================================
+  // BYOP AUTH (OAUTH PKCE + FALLBACK FRAGMENT + MANUAL SK)
+  // =========================================================
+  function getUserKey() {
+    try {
+      const k = sessionStorage.getItem(SESSION_TOKEN_KEY) || "";
+      return k.trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function setUserKey(token) {
+    try {
+      if (token) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, token.trim());
+      } else {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    } catch (_) {}
+    renderAuthState();
+  }
+
+  function getRedirectUri() {
+    if (window.location.protocol === "file:") return "";
+    return window.location.origin + window.location.pathname;
+  }
+
+  function renderAuthState() {
+    const token = getUserKey();
+    const redirectUri = getRedirectUri();
+
+    if (redirectUriHint) {
+      redirectUriHint.textContent = redirectUri
+        ? "Redirect URI untuk dashboard enter.pollinations.ai: " + redirectUri
+        : "Catatan: OAuth butuh URL https:// atau localhost (bukan file://).";
+    }
+
+    if (token) {
+      authStatusEl.classList.add("connected");
+      authStatusEl.innerHTML =
+        "🟢 <strong>Akses AI Aktif!</strong><br>Siap melukis dengan model Flux ✨";
+      connectButton.textContent = "Putus";
+      connectButton.classList.add("disconnect");
+      manualKeyBox.hidden = true;
+    } else {
+      authStatusEl.classList.remove("connected");
+      authStatusEl.innerHTML =
+        "🔒 <strong>Aktifkan Akses AI</strong><br>Login cepat pakai <strong>Google / GitHub</strong> (via Pollinations).";
+      connectButton.textContent = "🔑 Aktifkan AI";
+      connectButton.classList.remove("disconnect");
+    }
+  }
+
+  function randomBase64Url(byteLength) {
+    const bytes = new Uint8Array(byteLength);
+    window.crypto.getRandomValues(bytes);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function sha256Base64Url(text) {
+    const encoded = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+    const bytes = new Uint8Array(digest);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function startPollinationsAuth() {
+    const redirectUri = getRedirectUri();
+    if (!redirectUri) {
+      showToast("⚠️ Buka lewat link https:// atau localhost agar login OAuth berjalan.");
+      manualKeyBox.hidden = false;
+      return;
+    }
+
+    connectButton.disabled = true;
+    connectButton.textContent = "⏳ Membuka...";
+
+    try {
+      const state = randomBase64Url(16);
+      sessionStorage.setItem(OAUTH_STATE_KEY, state);
+      sessionStorage.setItem(OAUTH_REDIRECT_KEY, redirectUri);
+
+      const params = new URLSearchParams({
+        client_id: POLLINATIONS_PK_KEY,
+        redirect_uri: redirectUri,
+        scope: "usage",
+        models: "image,text",
+        budget: "10",
+        expiry: "7",
+        state: state
+      });
+
+      // Gunakan OAuth Authorization Code + PKCE jika crypto.subtle tersedia (HTTPS/localhost)
+      if (window.crypto && window.crypto.subtle) {
+        const verifier = randomBase64Url(32);
+        const challenge = await sha256Base64Url(verifier);
+        sessionStorage.setItem(OAUTH_VERIFIER_KEY, verifier);
+        params.set("response_type", "code");
+        params.set("code_challenge", challenge);
+        params.set("code_challenge_method", "S256");
+      }
+
+      window.location.href = "https://enter.pollinations.ai/authorize?" + params.toString();
+    } catch (_) {
+      connectButton.disabled = false;
+      renderAuthState();
+      showToast("❌ Gagal memulai login Pollinations. Coba tempel key sk_ manual.");
+      manualKeyBox.hidden = false;
+    }
+  }
+
+  async function handleOAuthCallback() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+    const oauthError = searchParams.get("error") || hashParams.get("error");
+    const code = searchParams.get("code");
+    const apiKeyFragment = hashParams.get("api_key");
+    const returnedState = searchParams.get("state") || hashParams.get("state");
+
+    if (!oauthError && !code && !apiKeyFragment) {
+      return;
+    }
+
+    let expectedState = "";
+    let savedVerifier = "";
+    let savedRedirect = "";
+    try {
+      expectedState = sessionStorage.getItem(OAUTH_STATE_KEY) || "";
+      savedVerifier = sessionStorage.getItem(OAUTH_VERIFIER_KEY) || "";
+      savedRedirect = sessionStorage.getItem(OAUTH_REDIRECT_KEY) || "";
+      sessionStorage.removeItem(OAUTH_STATE_KEY);
+      sessionStorage.removeItem(OAUTH_VERIFIER_KEY);
+      sessionStorage.removeItem(OAUTH_REDIRECT_KEY);
+    } catch (_) {}
+
+    // Bersihkan parameter OAuth dari URL tanpa me-reload halaman
+    try {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch (_) {}
+
+    if (oauthError) {
+      showToast("⚠️ Koneksi Pollinations dibatalkan (" + oauthError + ").");
+      return;
+    }
+
+    if (expectedState && returnedState && returnedState !== expectedState) {
+      showToast("❌ Validasi keamanan state tidak cocok. Coba hubungkan ulang.");
+      return;
+    }
+
+    // Jalur Legacy Fragment Fallback (#api_key=sk_...)
+    if (apiKeyFragment) {
+      if (apiKeyFragment.startsWith("sk_")) {
+        setUserKey(apiKeyFragment);
+        showToast("✅ Akun Pollinations berhasil terhubung!");
+      } else {
+        showToast("❌ Key yang diterima bukan sk_. Coba ulangi.");
+      }
+      return;
+    }
+
+    // Jalur OAuth PKCE: Tukar code -> access_token (sk_...)
+    if (code) {
+      authStatusEl.innerHTML = "⏳ <strong>Menyelesaikan koneksi Pollinations...</strong>";
+      connectButton.disabled = true;
+
+      try {
+        const res = await fetch("https://enter.pollinations.ai/api/oauth/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code: code,
+            client_id: POLLINATIONS_PK_KEY,
+            redirect_uri: savedRedirect || getRedirectUri(),
+            code_verifier: savedVerifier
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || data.error || ("HTTP " + res.status));
+        }
+
+        setUserKey(data.access_token);
+        showToast("✅ Akun Pollinations berhasil terhubung!");
+      } catch (err) {
+        setUserKey("");
+        showToast("❌ Gagal menyelesaikan login: " + (err.message || "Coba lagi"));
+      } finally {
+        connectButton.disabled = false;
+        renderAuthState();
+      }
+    }
+  }
+
+  connectButton.addEventListener("click", () => {
+    if (getUserKey()) {
+      setUserKey("");
+      showToast("🔌 Koneksi Pollinations diputus.");
+    } else {
+      startPollinationsAuth();
+    }
+  });
+
+  toggleManualKeyBtn.addEventListener("click", () => {
+    manualKeyBox.hidden = !manualKeyBox.hidden;
+    if (!manualKeyBox.hidden) {
+      manualKeyInput.focus();
+    }
+  });
+
+  saveManualKeyBtn.addEventListener("click", () => {
+    const val = manualKeyInput.value.trim();
+    if (!val) {
+      showToast("📝 Tempel key sk_ terlebih dahulu.");
+      return;
+    }
+    if (val.startsWith("pk_")) {
+      showToast("⚠️ Key pk_ tidak bisa dipakai langsung. Gunakan sk_ atau tombol Hubungkan.");
+      return;
+    }
+    if (!val.startsWith("sk_")) {
+      showToast("⚠️ Format key Pollinations harus diawali dengan sk_");
+      return;
+    }
+    manualKeyInput.value = "";
+    setUserKey(val);
+    showToast("✅ Key sk_ aktif untuk sesi ini!");
+  });
+
+  // =========================================================
+  // AUTO-TRANSLATE BAHASA INDONESIA -> INGGRIS
+  // =========================================================
+  function looksIndonesian(text) {
+    return /\b(yang|dan|di|ke|dari|dengan|sedang|lagi|pakai|pake|memakai|kucing|anjing|orang|anak|rumah|pohon|bulan|matahari|duduk|berdiri|terbang|tidur|lari|makan|minum|warna|merah|oren|oranye|jingga|biru|hijau|hitam|putih|kuning|abu|coklat|lucu|cantik|ganteng|keren|manis|besar|kecil|seekor|sebuah|seorang|pada|untuk|atau|seperti|sangat|malam|siang|pagi|sore|hutan|laut|pantai|gunung|langit|kota|jalan|mobil|motor|meja|kursi|wajah|mata|tangan|kaki|baju|celana|topi|astronot|memegang|melihat|tersenyum|bermain|diatas|dibawah|belakang|depan)\b/i.test(text)
+      || /(nya|kan)\b/i.test(text);
+  }
+
+  function normalizeIndonesian(text) {
+    return text
+      .replace(/\boren\b/gi, "oranye")
+      .replace(/\bpake\b/gi, "memakai")
+      .replace(/\blagi\b/gi, "sedang")
+      .replace(/\bitem\b/gi, "hitam")
+      .replace(/\bcewek\b/gi, "perempuan")
+      .replace(/\bcowok\b/gi, "laki-laki")
+      .replace(/\bbgt\b/gi, "sangat")
+      .replace(/\byg\b/gi, "yang")
+      .replace(/\bdgn\b/gi, "dengan");
+  }
+
+  async function translateToEnglish(text) {
+    if (!looksIndonesian(text)) {
+      return { prompt: text, translated: false };
+    }
+
+    const normalized = normalizeIndonesian(text).slice(0, 450);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const url =
+        "https://api.mymemory.translated.net/get?q=" +
+        encodeURIComponent(normalized) +
+        "&langpair=id|en";
+
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) return { prompt: text, translated: false };
+
+      const data = await response.json();
+      const result = data && data.responseData && data.responseData.translatedText;
+
+      if (
+        result &&
+        typeof result === "string" &&
+        !result.toUpperCase().includes("MYMEMORY WARNING")
+      ) {
+        return { prompt: result.trim(), translated: true };
+      }
+
+      return { prompt: text, translated: false };
+    } catch (_) {
+      return { prompt: text, translated: false };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  // =========================================================
+  // SISTEM ENERGY
+  // =========================================================
+  function readEnergy() {
+    try {
+      const saved = localStorage.getItem(ENERGY_KEY);
+      if (saved === null) return DEFAULT_ENERGY;
+      const number = Number(saved);
+      return Number.isFinite(number) && number >= 0 ? number : DEFAULT_ENERGY;
+    } catch (_) {
+      return DEFAULT_ENERGY;
+    }
+  }
+
+  function saveEnergy() {
+    try {
+      localStorage.setItem(ENERGY_KEY, String(energy));
+    } catch (_) {}
+  }
+
+  function renderEnergy() {
+    energyValue.textContent = String(energy);
+    saveEnergy();
+  }
+
+  // =========================================================
+  // OPSI GAYA & RASIO (SIAP PAKAI DI VERSI BERIKUTNYA)
+  // =========================================================
+  if (SHOW_ADVANCED_OPTIONS) {
+    advancedOptions.hidden = false;
+  }
+
+  document.querySelectorAll("#styleChips .chip-button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedStyle = button.dataset.style || "raw";
+      document.querySelectorAll("#styleChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+    });
+  });
+
+  document.querySelectorAll("#ratioChips .chip-button").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedRatio = button.dataset.ratio || "1:1";
+      document.querySelectorAll("#ratioChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+    });
+  });
+
+  promptInput.addEventListener("input", () => {
+    characterCount.textContent = promptInput.value.length + " / 1000";
+  });
+
+  function setTab(tabName) {
+    document.getElementById("imagePanel").hidden = tabName !== "image";
+    document.getElementById("chatPanel").hidden = tabName !== "chat";
+    document.getElementById("gifPanel").hidden = tabName !== "gif";
+
+    document.querySelectorAll(".tab-button").forEach(button => {
+      const active = button.dataset.tab === tabName;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  document.querySelectorAll(".tab-button").forEach(button => {
+    button.addEventListener("click", () => setTab(button.dataset.tab));
+  });
+
+  watchAdButton.addEventListener("click", () => {
+    watchAdButton.disabled = true;
+    watchAdButton.textContent = "⏳ Simulasi...";
+
+    window.setTimeout(() => {
+      energy += 5;
+      renderEnergy();
+
+      watchAdButton.disabled = false;
+      watchAdButton.textContent = "▶ Isi Energy +5";
+
+      showToast("⚡ Energy +5 berhasil diisi! (Mode simulasi lokal)");
+    }, 1200);
+  });
+
+  function finishRequest() {
+    if (requestFinished) return;
+    requestFinished = true;
+
+    if (requestTimer !== null) {
+      window.clearTimeout(requestTimer);
+      requestTimer = null;
+    }
+
+    if (activeAbortController) {
+      activeAbortController = null;
+    }
+
+    generateButton.disabled = false;
+    generateButton.textContent = "🎨 Generate Gambar · 2 Energy";
+  }
+
+  // Bangun URL gen.pollinations.ai khusus model Flux (tanpa key di URL!)
+  function buildImageUrl(englishPrompt) {
+    const activeStyle = SHOW_ADVANCED_OPTIONS ? selectedStyle : "raw";
+    const activeRatio = SHOW_ADVANCED_OPTIONS ? selectedRatio : "1:1";
+    const finalPrompt = englishPrompt + (STYLE_SUFFIX[activeStyle] || "");
+    const [width, height] = RATIO_DIMENSIONS[activeRatio] || RATIO_DIMENSIONS["1:1"];
+    const seed = String(Math.floor(Math.random() * 1000000));
+
+    const params = new URLSearchParams({
+      model: "flux",
+      width: String(width),
+      height: String(height),
+      seed: seed,
+      enhance: "true",
+      negative_prompt: NEGATIVE_PROMPT
+    });
+
+    return "https://gen.pollinations.ai/image/" + encodeURIComponent(finalPrompt) + "?" + params.toString();
+  }
+
+  // Unduh langsung dari Blob di memori (0 kuota tambahan!)
+  function downloadBlobImage(objectUrl) {
+    try {
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = "bhey-ai-" + Date.now() + ".png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("📥 Gambar disimpan! (Jika di HP, cek folder Download atau tekan lama gambar.)");
+    } catch (_) {
+      window.open(objectUrl, "_blank", "noopener,noreferrer");
+      showToast("🖼️ Gambar dibuka di tab baru. Tekan lama gambar untuk menyimpan.");
+    }
+  }
+
+  // Proses pembuatan gambar via fetch() + Bearer token.
+  imageForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!requestFinished) return;
+
+    const userKey = getUserKey();
+    if (!userKey) {
+      showToast("🔗 Hubungkan akun Pollinations dulu di bagian atas!");
+      connectButton.focus();
+      return;
+    }
+
+    const rawPrompt = promptInput.value.trim();
+    if (!rawPrompt) {
+      showToast("📝 Tulis deskripsi gambar terlebih dahulu.");
+      promptInput.focus();
+      return;
+    }
+
+    if (energy < IMAGE_COST) {
+      showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
+      return;
+    }
+
+    energy -= IMAGE_COST;
+    renderEnergy();
+
+    requestFinished = false;
+    generateButton.disabled = true;
+    generateButton.textContent = "⏳ Sedang membuat gambar...";
+
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+
+    imageResult.replaceChildren();
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "🌐 BHEY sedang memahami deskripsimu...";
+    imageResult.appendChild(status);
+
+    let timedOut = false;
+    activeAbortController = new AbortController();
+
+    requestTimer = window.setTimeout(() => {
+      if (requestFinished) return;
+      timedOut = true;
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+    }, 90000);
+
+    try {
+      const { prompt: promptForAi, translated } = await translateToEnglish(rawPrompt);
+      if (requestFinished || timedOut) return;
+
+      status.textContent = "✨ BHEY sedang melukis dengan model Flux. Mohon tunggu...";
+
+      if (translated) {
+        const note = document.createElement("p");
+        note.className = "translated-note";
+        note.textContent = 'Prompt AI: "' + promptForAi + '"';
+        imageResult.appendChild(note);
+      }
+
+      const imageUrl = buildImageUrl(promptForAi);
+      const response = await fetch(imageUrl, {
+        method: "GET",
+        headers: {
+          Authorization: "Bearer " + userKey
+        },
+        signal: activeAbortController.signal
+      });
+
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => "");
+        const err = new Error("HTTP_" + response.status);
+        err.httpStatus = response.status;
+        err.body = errBody;
+        throw err;
+      }
+
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) {
+        throw new Error("INVALID_IMAGE");
+      }
+
+      currentObjectUrl = URL.createObjectURL(blob);
+
+      finishRequest();
+      status.textContent = "✨ Gambar berhasil dibuat!";
+
+      const image = new Image();
+      image.alt = "Hasil gambar BHEY-AI: " + rawPrompt;
+      image.src = currentObjectUrl;
+      imageResult.appendChild(image);
+
+      const downloadBtn = document.createElement("button");
+      downloadBtn.type = "button";
+      downloadBtn.className = "download";
+      downloadBtn.textContent = "📥 Simpan Gambar";
+      downloadBtn.addEventListener("click", () => downloadBlobImage(currentObjectUrl));
+      imageResult.appendChild(downloadBtn);
+
+    } catch (err) {
+      finishRequest();
+      energy += IMAGE_COST;
+      renderEnergy();
+
+      if (timedOut || err.name === "AbortError") {
+        status.textContent =
+          "⏳ Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
+        return;
+      }
+
+      if (err.httpStatus === 401) {
+        setUserKey("");
+        status.textContent =
+          "🔑 Sesi Pollinations kedaluwarsa atau key tidak valid (401). Hubungkan ulang akunmu. Energy dikembalikan.";
+        return;
+      }
+
+      if (err.httpStatus === 402) {
+        status.textContent =
+          "🪙 Saldo Pollen akun Pollinations habis atau batas budget tercapai (402). Energy dikembalikan.";
+        return;
+      }
+
+      if (err.httpStatus === 429) {
+        status.textContent =
+          "⏳ Server Pollinations sedang penuh (429). Tunggu sebentar lalu coba lagi. Energy dikembalikan.";
+        return;
+      }
+
+      status.textContent =
+        "❌ Gambar gagal dibuat (" + (err.httpStatus || err.message || "Network Error") + "). Energy dikembalikan.";
+    }
+  });
+
+  initTelegramApp();
+  renderEnergy();
+  renderAuthState();
+  handleOAuthCallback();
+
+})();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>BHEY-AI — Ngobrol, Create & Chill</title>
+
+  <!-- Integrasi Resmi Telegram Mini App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a1a;
+      --panel: #151528;
+      --panel2: #1a1a2e;
+      --purple: #a855f7;
+      --cyan: #00f0ff;
+      --muted: #a7a7bd;
+      --green: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 22px 14px 40px;
+      background: radial-gradient(ellipse at top, #171333 0%, var(--bg) 55%);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    header {
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+
+    .logo {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--purple);
+      text-shadow: 0 0 15px #a855f788;
+    }
+
+    .logo span {
+      color: var(--cyan);
+      text-shadow: 0 0 15px #00f0ff88;
+    }
+
+    .tagline {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .energy {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--panel2);
+      border: 1px solid #00f0ff88;
+      border-radius: 15px;
+      margin-bottom: 12px;
+    }
+
+    .energy strong { color: var(--cyan); }
+
+    /* Kartu Koneksi BYOP Pollinations */
+    .auth-card {
+      padding: 12px 14px;
+      background: var(--panel2);
+      border: 1px solid #a855f766;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .auth-status {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e6e6f5;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .auth-status.connected {
+      color: #86efac;
+    }
+
+    .auth-button {
+      border: 0;
+      border-radius: 9px;
+      background: var(--purple);
+      color: #ffffff;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .auth-button.disconnect {
+      background: #2c2c4a;
+      color: #dedeee;
+      border: 1px solid #4d4d75;
+    }
+
+    .auth-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .auth-sub {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-toggle {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--cyan);
+      font-size: 11px;
+      text-decoration: underline;
+    }
+
+    .manual-key-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #2d2d50;
+    }
+
+    .manual-key-box[hidden] { display: none; }
+
+    .manual-key-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .manual-key-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid #48486b;
+      border-radius: 8px;
+      background: #222244;
+      color: white;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .manual-key-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .manual-key-save {
+      border: 0;
+      border-radius: 8px;
+      background: var(--cyan);
+      color: #07121b;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .auth-hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    .ad-button {
+      border: 0;
+      border-radius: 9px;
+      background: var(--cyan);
+      color: #07121b;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .ad-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-button {
+      min-height: 46px;
+      padding: 9px 5px;
+      border: 1px solid #a855f777;
+      border-radius: 12px;
+      background: var(--panel2);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tab-button.active {
+      background: var(--purple);
+      border-color: var(--cyan);
+    }
+
+    .panel {
+      padding: 17px;
+      min-height: 300px;
+      border: 1px solid #29294a;
+      border-radius: 17px;
+      background: linear-gradient(160deg, #17172e, #111122);
+    }
+
+    .panel[hidden] { display: none; }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .hint {
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #dedeee;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 135px;
+      padding: 13px 12px;
+      border: 1px solid #48486b;
+      border-radius: 10px;
+      background: #222244;
+      color: white;
+      font-size: 14px;
+      line-height: 1.5;
+      font-family: Arial, sans-serif;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .description-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* Opsi lanjutan (Gaya & Rasio) - Disimpan rapi untuk versi berikutnya */
+    .advanced-options {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #29294a;
+    }
+
+    .advanced-options[hidden] { display: none; }
+
+    .option-group {
+      margin-bottom: 12px;
+    }
+
+    .option-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-button {
+      padding: 7px 11px;
+      border: 1px solid #48486b;
+      border-radius: 999px;
+      background: #1b1b36;
+      color: #dcdcef;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chip-button.active {
+      background: #2b1d4d;
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .prompt-guide {
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #222244;
+      color: #d7d7e8;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .prompt-guide strong {
+      color: var(--cyan);
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 15px;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--cyan);
+      color: #07121b;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .primary:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .result {
+      margin-top: 18px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .result img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 12px;
+      border-radius: 13px;
+      box-shadow: 0 0 16px #00f0ff33;
+    }
+
+    .download {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 11px 15px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--purple);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .download:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .notice {
+      padding: 13px;
+      border-radius: 10px;
+      background: #222244;
+      color: #d7d7e8;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .ad-slot {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px dashed #555577;
+      border-radius: 12px;
+      background: #111122;
+      color: #9999b3;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .status {
+      min-height: 20px;
+      color: var(--cyan);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .translated-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    /* Toast Notifikasi Halus */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--cyan);
+      background: rgba(15, 15, 34, 0.96);
+      color: #ffffff;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 360px) {
+      .logo { font-size: 30px; }
+      .tab-button { font-size: 11px; }
+      .energy { padding: 11px; }
+    }
+  </style>
+</head>
+
+<body>
+<main class="app">
+
+  <header>
+    <div class="logo">BHEY<span>-AI</span></div>
+    <div class="tagline">Your Santai AI Buddy — Ngobrol, Create & Chill</div>
+  </header>
+
+  <section class="energy">
+    <div>⚡ Energy: <strong id="energyValue">10</strong></div>
+    <button class="ad-button" id="watchAdButton" type="button">
+      ▶ Isi Energy +5
+    </button>
+  </section>
+
   <!-- KONEKSI BYOP POLLINATIONS (TANPA SERVER) -->
   <section class="auth-card" aria-live="polite">
     <div class="auth-top">
