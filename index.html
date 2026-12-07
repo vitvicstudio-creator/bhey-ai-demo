@@ -18,6 +18,7 @@
       --purple: #a855f7;
       --cyan: #00f0ff;
       --muted: #a7a7bd;
+      --green: #22c55e;
     }
 
     * { box-sizing: border-box; }
@@ -71,10 +72,126 @@
       background: var(--panel2);
       border: 1px solid #00f0ff88;
       border-radius: 15px;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
     }
 
     .energy strong { color: var(--cyan); }
+
+    /* Kartu Koneksi BYOP Pollinations */
+    .auth-card {
+      padding: 12px 14px;
+      background: var(--panel2);
+      border: 1px solid #a855f766;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .auth-status {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e6e6f5;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .auth-status.connected {
+      color: #86efac;
+    }
+
+    .auth-button {
+      border: 0;
+      border-radius: 9px;
+      background: var(--purple);
+      color: #ffffff;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .auth-button.disconnect {
+      background: #2c2c4a;
+      color: #dedeee;
+      border: 1px solid #4d4d75;
+    }
+
+    .auth-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .auth-sub {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-toggle {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--cyan);
+      font-size: 11px;
+      text-decoration: underline;
+    }
+
+    .manual-key-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #2d2d50;
+    }
+
+    .manual-key-box[hidden] { display: none; }
+
+    .manual-key-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .manual-key-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid #48486b;
+      border-radius: 8px;
+      background: #222244;
+      color: white;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .manual-key-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .manual-key-save {
+      border: 0;
+      border-radius: 8px;
+      background: var(--cyan);
+      color: #07121b;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .auth-hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+      word-break: break-all;
+    }
 
     button { font: inherit; cursor: pointer; }
 
@@ -371,6 +488,42 @@
     </button>
   </section>
 
+  <!-- KONEKSI BYOP POLLINATIONS (TANPA SERVER) -->
+  <section class="auth-card" aria-live="polite">
+    <div class="auth-top">
+      <div class="auth-status" id="authStatus">
+        🔒 <strong>Pollinations belum terhubung.</strong><br>
+        Hubungkan akun untuk membuat gambar AI.
+      </div>
+      <button class="auth-button" id="connectButton" type="button">
+        🔗 Hubungkan
+      </button>
+    </div>
+
+    <div class="auth-sub">
+      <button class="link-toggle" id="toggleManualKeyBtn" type="button">
+        Sudah punya key sk_? Tempel manual
+      </button>
+      <span style="font-size: 11px; color: var(--muted);">Mode BYOP (Tanpa Server)</span>
+    </div>
+
+    <div class="manual-key-box" id="manualKeyBox" hidden>
+      <div class="manual-key-row">
+        <input
+          class="manual-key-input"
+          id="manualKeyInput"
+          type="password"
+          placeholder="pk_HTYlfwbwHN0XWXa5"
+          autocomplete="off"
+        >
+        <button class="manual-key-save" id="saveManualKeyBtn" type="button">
+          Pakai
+        </button>
+      </div>
+      <div class="auth-hint" id="redirectUriHint"></div>
+    </div>
+  </section>
+
   <nav class="tabs">
     <button class="tab-button active" data-tab="image" type="button">
       🎨 Buat Gambar
@@ -451,9 +604,8 @@
     <div class="result" id="imageResult" aria-live="polite"></div>
 
     <p class="small">
-      Ukuran gambar saat ini 1:1 (persegi).
-      Pembuatan gambar menggunakan layanan pihak ketiga melalui internet.
-      Ketersediaan layanan mengikuti penyedia tersebut.
+      Ukuran gambar saat ini 1:1 (persegi, 1024×1024).
+      Pembuatan gambar berjalan langsung menggunakan koneksi Pollinations akunmu (BYOP).
     </p>
 
   </section>
@@ -509,10 +661,14 @@
   // Ubah menjadi true di versi berikutnya untuk memunculkan pilihan Gaya & Rasio
   const SHOW_ADVANCED_OPTIONS = false;
 
-  // PENTING: Ambil Publishable Key (pk_...) GRATIS dari https://enter.pollinations.ai
-  // agar memakai model Flux asli (1024x1024, bebas watermark, anatomi jauh lebih akurat).
-  // JANGAN PERNAH menaruh Secret Key (sk_...) di file HTML ini!
+  // Publishable App Key (client_id untuk Pollinations BYOP OAuth)
+  // Pastikan Redirect URI di https://enter.pollinations.ai cocok dengan URL halaman ini!
   const POLLINATIONS_PK_KEY = "pk_HTYlfwbwHN0XWXa5";
+
+  const SESSION_TOKEN_KEY = "bhey_polli_sk";
+  const OAUTH_STATE_KEY = "bhey_polli_oauth_state";
+  const OAUTH_VERIFIER_KEY = "bhey_polli_oauth_verifier";
+  const OAUTH_REDIRECT_KEY = "bhey_polli_oauth_redirect";
 
   // Preset Gaya (siap dipakai saat SHOW_ADVANCED_OPTIONS = true)
   const STYLE_SUFFIX = {
@@ -524,23 +680,32 @@
 
   // Preset Rasio (siap dipakai saat SHOW_ADVANCED_OPTIONS = true)
   const RATIO_DIMENSIONS = {
-    "1:1":  { legacy: [768, 768],  pro: [1024, 1024] },
-    "16:9": { legacy: [768, 432],  pro: [1280, 720] },
-    "9:16": { legacy: [432, 768],  pro: [720, 1280] }
+    "1:1":  [1024, 1024],
+    "16:9": [1280, 720],
+    "9:16": [720, 1280]
   };
 
   const NEGATIVE_PROMPT =
     "blurry, out of focus, ugly, deformed, bad anatomy, extra limbs, extra legs, extra fingers, mutated, distorted, poorly drawn hands, worst quality";
 
   let energy = readEnergy();
+  let activeAbortController = null;
   let requestTimer = null;
   let requestFinished = true;
   let toastTimer = null;
+  let currentObjectUrl = null;
   let selectedStyle = "raw";
   let selectedRatio = "1:1";
 
   const energyValue = document.getElementById("energyValue");
   const watchAdButton = document.getElementById("watchAdButton");
+  const authStatusEl = document.getElementById("authStatus");
+  const connectButton = document.getElementById("connectButton");
+  const toggleManualKeyBtn = document.getElementById("toggleManualKeyBtn");
+  const manualKeyBox = document.getElementById("manualKeyBox");
+  const manualKeyInput = document.getElementById("manualKeyInput");
+  const saveManualKeyBtn = document.getElementById("saveManualKeyBtn");
+  const redirectUriHint = document.getElementById("redirectUriHint");
   const imageForm = document.getElementById("imageForm");
   const promptInput = document.getElementById("imagePrompt");
   const characterCount = document.getElementById("characterCount");
@@ -579,8 +744,249 @@
     toastTimer = window.setTimeout(() => {
       toastEl.classList.remove("show");
       toastTimer = null;
-    }, 3000);
+    }, 3500);
   }
+
+  // =========================================================
+  // BYOP AUTH (OAUTH PKCE + FALLBACK FRAGMENT + MANUAL SK)
+  // =========================================================
+  function getUserKey() {
+    try {
+      const k = sessionStorage.getItem(SESSION_TOKEN_KEY) || "";
+      return k.trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function setUserKey(token) {
+    try {
+      if (token) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, token.trim());
+      } else {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    } catch (_) {}
+    renderAuthState();
+  }
+
+  function getRedirectUri() {
+    if (window.location.protocol === "file:") return "";
+    return window.location.origin + window.location.pathname;
+  }
+
+  function renderAuthState() {
+    const token = getUserKey();
+    const redirectUri = getRedirectUri();
+
+    if (redirectUriHint) {
+      redirectUriHint.textContent = redirectUri
+        ? "Redirect URI untuk dashboard enter.pollinations.ai: " + redirectUri
+        : "Catatan: OAuth butuh URL https:// atau localhost (bukan file://).";
+    }
+
+    if (token) {
+      authStatusEl.classList.add("connected");
+      authStatusEl.innerHTML =
+        "🟢 <strong>Pollinations Terhubung!</strong><br>Siap generate dengan model Flux.";
+      connectButton.textContent = "Putus";
+      connectButton.classList.add("disconnect");
+      manualKeyBox.hidden = true;
+    } else {
+      authStatusEl.classList.remove("connected");
+      authStatusEl.innerHTML =
+        "🔒 <strong>Pollinations belum terhubung.</strong><br>Hubungkan akun untuk mulai membuat gambar.";
+      connectButton.textContent = "🔗 Hubungkan";
+      connectButton.classList.remove("disconnect");
+    }
+  }
+
+  function randomBase64Url(byteLength) {
+    const bytes = new Uint8Array(byteLength);
+    window.crypto.getRandomValues(bytes);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function sha256Base64Url(text) {
+    const encoded = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+    const bytes = new Uint8Array(digest);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function startPollinationsAuth() {
+    const redirectUri = getRedirectUri();
+    if (!redirectUri) {
+      showToast("⚠️ Buka lewat link https:// atau localhost agar login OAuth berjalan.");
+      manualKeyBox.hidden = false;
+      return;
+    }
+
+    connectButton.disabled = true;
+    connectButton.textContent = "⏳ Membuka...";
+
+    try {
+      const state = randomBase64Url(16);
+      sessionStorage.setItem(OAUTH_STATE_KEY, state);
+      sessionStorage.setItem(OAUTH_REDIRECT_KEY, redirectUri);
+
+      const params = new URLSearchParams({
+        client_id: POLLINATIONS_PK_KEY,
+        redirect_uri: redirectUri,
+        scope: "usage",
+        models: "image,text",
+        budget: "10",
+        expiry: "7",
+        state: state
+      });
+
+      // Gunakan OAuth Authorization Code + PKCE jika crypto.subtle tersedia (HTTPS/localhost)
+      if (window.crypto && window.crypto.subtle) {
+        const verifier = randomBase64Url(32);
+        const challenge = await sha256Base64Url(verifier);
+        sessionStorage.setItem(OAUTH_VERIFIER_KEY, verifier);
+        params.set("response_type", "code");
+        params.set("code_challenge", challenge);
+        params.set("code_challenge_method", "S256");
+      }
+
+      window.location.href = "https://enter.pollinations.ai/authorize?" + params.toString();
+    } catch (_) {
+      connectButton.disabled = false;
+      renderAuthState();
+      showToast("❌ Gagal memulai login Pollinations. Coba tempel key sk_ manual.");
+      manualKeyBox.hidden = false;
+    }
+  }
+
+  async function handleOAuthCallback() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+    const oauthError = searchParams.get("error") || hashParams.get("error");
+    const code = searchParams.get("code");
+    const apiKeyFragment = hashParams.get("api_key");
+    const returnedState = searchParams.get("state") || hashParams.get("state");
+
+    if (!oauthError && !code && !apiKeyFragment) {
+      return;
+    }
+
+    let expectedState = "";
+    let savedVerifier = "";
+    let savedRedirect = "";
+    try {
+      expectedState = sessionStorage.getItem(OAUTH_STATE_KEY) || "";
+      savedVerifier = sessionStorage.getItem(OAUTH_VERIFIER_KEY) || "";
+      savedRedirect = sessionStorage.getItem(OAUTH_REDIRECT_KEY) || "";
+      sessionStorage.removeItem(OAUTH_STATE_KEY);
+      sessionStorage.removeItem(OAUTH_VERIFIER_KEY);
+      sessionStorage.removeItem(OAUTH_REDIRECT_KEY);
+    } catch (_) {}
+
+    // Bersihkan parameter OAuth dari URL tanpa me-reload halaman
+    try {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch (_) {}
+
+    if (oauthError) {
+      showToast("⚠️ Koneksi Pollinations dibatalkan (" + oauthError + ").");
+      return;
+    }
+
+    if (expectedState && returnedState && returnedState !== expectedState) {
+      showToast("❌ Validasi keamanan state tidak cocok. Coba hubungkan ulang.");
+      return;
+    }
+
+    // Jalur Legacy Fragment Fallback (#api_key=sk_...)
+    if (apiKeyFragment) {
+      if (apiKeyFragment.startsWith("sk_")) {
+        setUserKey(apiKeyFragment);
+        showToast("✅ Akun Pollinations berhasil terhubung!");
+      } else {
+        showToast("❌ Key yang diterima bukan sk_. Coba ulangi.");
+      }
+      return;
+    }
+
+    // Jalur OAuth PKCE: Tukar code -> access_token (sk_...)
+    if (code) {
+      authStatusEl.innerHTML = "⏳ <strong>Menyelesaikan koneksi Pollinations...</strong>";
+      connectButton.disabled = true;
+
+      try {
+        const res = await fetch("https://enter.pollinations.ai/api/oauth/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code: code,
+            client_id: POLLINATIONS_PK_KEY,
+            redirect_uri: savedRedirect || getRedirectUri(),
+            code_verifier: savedVerifier
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || data.error || ("HTTP " + res.status));
+        }
+
+        setUserKey(data.access_token);
+        showToast("✅ Akun Pollinations berhasil terhubung!");
+      } catch (err) {
+        setUserKey("");
+        showToast("❌ Gagal menyelesaikan login: " + (err.message || "Coba lagi"));
+      } finally {
+        connectButton.disabled = false;
+        renderAuthState();
+      }
+    }
+  }
+
+  connectButton.addEventListener("click", () => {
+    if (getUserKey()) {
+      setUserKey("");
+      showToast("🔌 Koneksi Pollinations diputus.");
+    } else {
+      startPollinationsAuth();
+    }
+  });
+
+  toggleManualKeyBtn.addEventListener("click", () => {
+    manualKeyBox.hidden = !manualKeyBox.hidden;
+    if (!manualKeyBox.hidden) {
+      manualKeyInput.focus();
+    }
+  });
+
+  saveManualKeyBtn.addEventListener("click", () => {
+    const val = manualKeyInput.value.trim();
+    if (!val) {
+      showToast("📝 Tempel key sk_ terlebih dahulu.");
+      return;
+    }
+    if (val.startsWith("pk_")) {
+      showToast("⚠️ Key pk_ tidak bisa dipakai langsung. Gunakan sk_ atau tombol Hubungkan.");
+      return;
+    }
+    if (!val.startsWith("sk_")) {
+      showToast("⚠️ Format key Pollinations harus diawali dengan sk_");
+      return;
+    }
+    manualKeyInput.value = "";
+    setUserKey(val);
+    showToast("✅ Key sk_ aktif untuk sesi ini!");
+  });
 
   // =========================================================
   // AUTO-TRANSLATE BAHASA INDONESIA -> INGGRIS
@@ -690,12 +1096,10 @@
     });
   });
 
-  // Penghitung karakter deskripsi.
   promptInput.addEventListener("input", () => {
     characterCount.textContent = promptInput.value.length + " / 1000";
   });
 
-  // Navigasi menu.
   function setTab(tabName) {
     document.getElementById("imagePanel").hidden = tabName !== "image";
     document.getElementById("chatPanel").hidden = tabName !== "chat";
@@ -712,7 +1116,6 @@
     button.addEventListener("click", () => setTab(button.dataset.tab));
   });
 
-  // Simulasi pengisian Energy.
   watchAdButton.addEventListener("click", () => {
     watchAdButton.disabled = true;
     watchAdButton.textContent = "⏳ Simulasi...";
@@ -737,79 +1140,62 @@
       requestTimer = null;
     }
 
+    if (activeAbortController) {
+      activeAbortController = null;
+    }
+
     generateButton.disabled = false;
     generateButton.textContent = "🎨 Generate Gambar · 2 Energy";
   }
 
-  // Bangun URL Pollinations (otomatis pilih gen.pollinations.ai jika pk_ diisi)
+  // Bangun URL gen.pollinations.ai khusus model Flux (tanpa key di URL!)
   function buildImageUrl(englishPrompt) {
-    const pkKey = POLLINATIONS_PK_KEY.trim();
     const activeStyle = SHOW_ADVANCED_OPTIONS ? selectedStyle : "raw";
     const activeRatio = SHOW_ADVANCED_OPTIONS ? selectedRatio : "1:1";
     const finalPrompt = englishPrompt + (STYLE_SUFFIX[activeStyle] || "");
-    const dims = RATIO_DIMENSIONS[activeRatio] || RATIO_DIMENSIONS["1:1"];
+    const [width, height] = RATIO_DIMENSIONS[activeRatio] || RATIO_DIMENSIONS["1:1"];
     const seed = String(Math.floor(Math.random() * 1000000));
 
-    if (pkKey) {
-      const [width, height] = dims.pro;
-      const params = new URLSearchParams({
-        model: "flux",
-        width: String(width),
-        height: String(height),
-        seed: seed,
-        nologo: "true",
-        enhance: "true",
-        quality: "high",
-        negative_prompt: NEGATIVE_PROMPT,
-        key: pkKey
-      });
-      return "https://gen.pollinations.ai/image/" + encodeURIComponent(finalPrompt) + "?" + params.toString();
-    }
-
-    const [width, height] = dims.legacy;
     const params = new URLSearchParams({
       model: "flux",
       width: String(width),
       height: String(height),
       seed: seed,
-      nologo: "true",
       enhance: "true",
-      safe: "true"
+      negative_prompt: NEGATIVE_PROMPT
     });
-    return "https://image.pollinations.ai/prompt/" + encodeURIComponent(finalPrompt) + "?" + params.toString();
+
+    return "https://gen.pollinations.ai/image/" + encodeURIComponent(finalPrompt) + "?" + params.toString();
   }
 
-  // Unduh gambar langsung (fallback buka tab baru jika WebView membatasi blob)
-  async function downloadImage(url, button) {
-    button.disabled = true;
-    button.textContent = "⏳ Menyiapkan file...";
+  // Unduh langsung dari Blob di memori (0 kuota tambahan!)
+  function downloadBlobImage(objectUrl) {
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Fetch failed");
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = objectUrl;
       a.download = "bhey-ai-" + Date.now() + ".png";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
-      showToast("📥 Gambar berhasil diunduh!");
+      showToast("📥 Gambar disimpan! (Jika di HP, cek folder Download atau tekan lama gambar.)");
     } catch (_) {
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.open(objectUrl, "_blank", "noopener,noreferrer");
       showToast("🖼️ Gambar dibuka di tab baru. Tekan lama gambar untuk menyimpan.");
-    } finally {
-      button.disabled = false;
-      button.textContent = "📥 Simpan Gambar";
     }
   }
 
-  // Proses pembuatan gambar.
+  // Proses pembuatan gambar via fetch() + Bearer token.
   imageForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!requestFinished) return;
+
+    const userKey = getUserKey();
+    if (!userKey) {
+      showToast("🔗 Hubungkan akun Pollinations dulu di bagian atas!");
+      connectButton.focus();
+      return;
+    }
 
     const rawPrompt = promptInput.value.trim();
     if (!rawPrompt) {
@@ -823,13 +1209,17 @@
       return;
     }
 
-    // Mengurangi Energy & kunci tombol.
     energy -= IMAGE_COST;
     renderEnergy();
 
     requestFinished = false;
     generateButton.disabled = true;
     generateButton.textContent = "⏳ Sedang membuat gambar...";
+
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
 
     imageResult.replaceChildren();
 
@@ -838,74 +1228,108 @@
     status.textContent = "🌐 BHEY sedang memahami deskripsimu...";
     imageResult.appendChild(status);
 
-    const image = new Image();
-    image.alt = "Hasil gambar BHEY-AI: " + rawPrompt;
+    let timedOut = false;
+    activeAbortController = new AbortController();
 
-    // Batas waktu 90 detik mencakup terjemahan + generate gambar.
     requestTimer = window.setTimeout(() => {
       if (requestFinished) return;
-
-      image.onload = null;
-      image.onerror = null;
-      finishRequest();
-
-      energy += IMAGE_COST;
-      renderEnergy();
-
-      status.textContent =
-        "⏳ Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
+      timedOut = true;
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
     }, 90000);
 
-    // Terjemahkan prompt Indonesia -> Inggris agar AI tidak salah paham.
-    const { prompt: promptForAi, translated } = await translateToEnglish(rawPrompt);
+    try {
+      const { prompt: promptForAi, translated } = await translateToEnglish(rawPrompt);
+      if (requestFinished || timedOut) return;
 
-    if (requestFinished) return;
+      status.textContent = "✨ BHEY sedang melukis dengan model Flux. Mohon tunggu...";
 
-    status.textContent = "✨ BHEY sedang melukis gambarmu. Mohon tunggu...";
+      if (translated) {
+        const note = document.createElement("p");
+        note.className = "translated-note";
+        note.textContent = 'Prompt AI: "' + promptForAi + '"';
+        imageResult.appendChild(note);
+      }
 
-    if (translated) {
-      const note = document.createElement("p");
-      note.className = "translated-note";
-      note.textContent = 'Prompt AI: "' + promptForAi + '"';
-      imageResult.appendChild(note);
-    }
+      const imageUrl = buildImageUrl(promptForAi);
+      const response = await fetch(imageUrl, {
+        method: "GET",
+        headers: {
+          Authorization: "Bearer " + userKey
+        },
+        signal: activeAbortController.signal
+      });
 
-    const imageUrl = buildImageUrl(promptForAi);
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => "");
+        const err = new Error("HTTP_" + response.status);
+        err.httpStatus = response.status;
+        err.body = errBody;
+        throw err;
+      }
 
-    // Jika gambar berhasil dimuat.
-    image.onload = () => {
-      if (requestFinished) return;
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) {
+        throw new Error("INVALID_IMAGE");
+      }
+
+      currentObjectUrl = URL.createObjectURL(blob);
+
       finishRequest();
-
       status.textContent = "✨ Gambar berhasil dibuat!";
+
+      const image = new Image();
+      image.alt = "Hasil gambar BHEY-AI: " + rawPrompt;
+      image.src = currentObjectUrl;
       imageResult.appendChild(image);
 
       const downloadBtn = document.createElement("button");
       downloadBtn.type = "button";
       downloadBtn.className = "download";
       downloadBtn.textContent = "📥 Simpan Gambar";
-      downloadBtn.addEventListener("click", () => downloadImage(imageUrl, downloadBtn));
-
+      downloadBtn.addEventListener("click", () => downloadBlobImage(currentObjectUrl));
       imageResult.appendChild(downloadBtn);
-    };
 
-    // Jika gambar gagal dimuat.
-    image.onerror = () => {
-      if (requestFinished) return;
+    } catch (err) {
       finishRequest();
-
       energy += IMAGE_COST;
       renderEnergy();
 
-      status.textContent =
-        "❌ Gambar gagal dimuat. Energy dikembalikan. Layanan mungkin sedang sibuk atau coba lagi sebentar.";
-    };
+      if (timedOut || err.name === "AbortError") {
+        status.textContent =
+          "⏳ Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
+        return;
+      }
 
-    image.src = imageUrl;
+      if (err.httpStatus === 401) {
+        setUserKey("");
+        status.textContent =
+          "🔑 Sesi Pollinations kedaluwarsa atau key tidak valid (401). Hubungkan ulang akunmu. Energy dikembalikan.";
+        return;
+      }
+
+      if (err.httpStatus === 402) {
+        status.textContent =
+          "🪙 Saldo Pollen akun Pollinations habis atau batas budget tercapai (402). Energy dikembalikan.";
+        return;
+      }
+
+      if (err.httpStatus === 429) {
+        status.textContent =
+          "⏳ Server Pollinations sedang penuh (429). Tunggu sebentar lalu coba lagi. Energy dikembalikan.";
+        return;
+      }
+
+      status.textContent =
+        "❌ Gambar gagal dibuat (" + (err.httpStatus || err.message || "Network Error") + "). Energy dikembalikan.";
+    }
   });
 
   initTelegramApp();
   renderEnergy();
+  renderAuthState();
+  handleOAuthCallback();
 
 })();
 </script>
