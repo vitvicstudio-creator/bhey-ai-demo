@@ -313,6 +313,13 @@
       line-height: 1.5;
     }
 
+    .translated-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
     /* Toast Notifikasi Halus */
     .toast {
       position: fixed;
@@ -502,8 +509,8 @@
   // Ubah menjadi true di versi berikutnya untuk memunculkan pilihan Gaya & Rasio
   const SHOW_ADVANCED_OPTIONS = false;
 
-  // Opsional: Isi dengan Publishable Key (pk_...) gratis dari enter.pollinations.ai
-  // untuk memakai server gen.pollinations.ai (model=flux penuh, 1024x1024, tanpa watermark).
+  // PENTING: Ambil Publishable Key (pk_...) GRATIS dari https://enter.pollinations.ai
+  // agar memakai model Flux asli (1024x1024, bebas watermark, anatomi jauh lebih akurat).
   // JANGAN PERNAH menaruh Secret Key (sk_...) di file HTML ini!
   const POLLINATIONS_PK_KEY = "";
 
@@ -573,6 +580,64 @@
       toastEl.classList.remove("show");
       toastTimer = null;
     }, 3000);
+  }
+
+  // =========================================================
+  // AUTO-TRANSLATE BAHASA INDONESIA -> INGGRIS
+  // =========================================================
+  function looksIndonesian(text) {
+    return /\b(yang|dan|di|ke|dari|dengan|sedang|lagi|pakai|pake|memakai|kucing|anjing|orang|anak|rumah|pohon|bulan|matahari|duduk|berdiri|terbang|tidur|lari|makan|minum|warna|merah|oren|oranye|jingga|biru|hijau|hitam|putih|kuning|abu|coklat|lucu|cantik|ganteng|keren|manis|besar|kecil|seekor|sebuah|seorang|pada|untuk|atau|seperti|sangat|malam|siang|pagi|sore|hutan|laut|pantai|gunung|langit|kota|jalan|mobil|motor|meja|kursi|wajah|mata|tangan|kaki|baju|celana|topi|astronot|memegang|melihat|tersenyum|bermain|diatas|dibawah|belakang|depan)\b/i.test(text)
+      || /(nya|kan)\b/i.test(text);
+  }
+
+  function normalizeIndonesian(text) {
+    return text
+      .replace(/\boren\b/gi, "oranye")
+      .replace(/\bpake\b/gi, "memakai")
+      .replace(/\blagi\b/gi, "sedang")
+      .replace(/\bitem\b/gi, "hitam")
+      .replace(/\bcewek\b/gi, "perempuan")
+      .replace(/\bcowok\b/gi, "laki-laki")
+      .replace(/\bbgt\b/gi, "sangat")
+      .replace(/\byg\b/gi, "yang")
+      .replace(/\bdgn\b/gi, "dengan");
+  }
+
+  async function translateToEnglish(text) {
+    if (!looksIndonesian(text)) {
+      return { prompt: text, translated: false };
+    }
+
+    const normalized = normalizeIndonesian(text).slice(0, 450);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const url =
+        "https://api.mymemory.translated.net/get?q=" +
+        encodeURIComponent(normalized) +
+        "&langpair=id|en";
+
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) return { prompt: text, translated: false };
+
+      const data = await response.json();
+      const result = data && data.responseData && data.responseData.translatedText;
+
+      if (
+        result &&
+        typeof result === "string" &&
+        !result.toUpperCase().includes("MYMEMORY WARNING")
+      ) {
+        return { prompt: result.trim(), translated: true };
+      }
+
+      return { prompt: text, translated: false };
+    } catch (_) {
+      return { prompt: text, translated: false };
+    } finally {
+      window.clearTimeout(timer);
+    }
   }
 
   // =========================================================
@@ -677,11 +742,11 @@
   }
 
   // Bangun URL Pollinations (otomatis pilih gen.pollinations.ai jika pk_ diisi)
-  function buildImageUrl(rawPrompt) {
+  function buildImageUrl(englishPrompt) {
     const pkKey = POLLINATIONS_PK_KEY.trim();
     const activeStyle = SHOW_ADVANCED_OPTIONS ? selectedStyle : "raw";
     const activeRatio = SHOW_ADVANCED_OPTIONS ? selectedRatio : "1:1";
-    const finalPrompt = rawPrompt + (STYLE_SUFFIX[activeStyle] || "");
+    const finalPrompt = englishPrompt + (STYLE_SUFFIX[activeStyle] || "");
     const dims = RATIO_DIMENSIONS[activeRatio] || RATIO_DIMENSIONS["1:1"];
     const seed = String(Math.floor(Math.random() * 1000000));
 
@@ -741,13 +806,13 @@
   }
 
   // Proses pembuatan gambar.
-  imageForm.addEventListener("submit", event => {
+  imageForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!requestFinished) return;
 
-    const prompt = promptInput.value.trim();
-    if (!prompt) {
+    const rawPrompt = promptInput.value.trim();
+    if (!rawPrompt) {
       showToast("📝 Tulis deskripsi gambar terlebih dahulu.");
       promptInput.focus();
       return;
@@ -758,10 +823,11 @@
       return;
     }
 
-    // Mengurangi Energy.
+    // Mengurangi Energy & kunci tombol.
     energy -= IMAGE_COST;
     renderEnergy();
 
+    requestFinished = false;
     generateButton.disabled = true;
     generateButton.textContent = "⏳ Sedang membuat gambar...";
 
@@ -769,16 +835,13 @@
 
     const status = document.createElement("p");
     status.className = "status";
-    status.textContent = "✨ BHEY sedang melukis dengan model Flux. Mohon tunggu...";
+    status.textContent = "🌐 BHEY sedang memahami deskripsimu...";
     imageResult.appendChild(status);
 
-    const imageUrl = buildImageUrl(prompt);
     const image = new Image();
-    image.alt = "Hasil gambar BHEY-AI: " + prompt;
+    image.alt = "Hasil gambar BHEY-AI: " + rawPrompt;
 
-    requestFinished = false;
-
-    // Batas waktu 90 detik.
+    // Batas waktu 90 detik mencakup terjemahan + generate gambar.
     requestTimer = window.setTimeout(() => {
       if (requestFinished) return;
 
@@ -792,6 +855,22 @@
       status.textContent =
         "⏳ Waktu pembuatan terlalu lama. Energy dikembalikan. Silakan coba lagi.";
     }, 90000);
+
+    // Terjemahkan prompt Indonesia -> Inggris agar AI tidak salah paham.
+    const { prompt: promptForAi, translated } = await translateToEnglish(rawPrompt);
+
+    if (requestFinished) return;
+
+    status.textContent = "✨ BHEY sedang melukis gambarmu. Mohon tunggu...";
+
+    if (translated) {
+      const note = document.createElement("p");
+      note.className = "translated-note";
+      note.textContent = 'Prompt AI: "' + promptForAi + '"';
+      imageResult.appendChild(note);
+    }
+
+    const imageUrl = buildImageUrl(promptForAi);
 
     // Jika gambar berhasil dimuat.
     image.onload = () => {
