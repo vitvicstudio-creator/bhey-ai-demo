@@ -1477,12 +1477,10 @@
     }
   });
   // =========================================================
-  // TAB 2: BHEY CHAT AI (BYOP + LIVE WEB + ANTI-AMNESIA)
+  // TAB 2: BHEY CHAT AI (BYOP + LIVE FREE API + ANTI-AMNESIA)
   // =========================================================
   const CHAT_COST = 1;
-  const CHAT_MODEL_CASUAL = "openai";
-  const CHAT_MODEL_LIVE = "perplexity-fast";
-  const CHAT_MODEL_LIVE_FALLBACK = "gemini-search";
+  const CHAT_MODEL = "openai";
 
   const PROFILE_KEY = "bhey_chat_profile_v1";
   const CHAT_HISTORY_KEY = "bhey_chat_history_v1";
@@ -1503,6 +1501,12 @@
     chatBonus = localStorage.getItem(CHAT_BONUS_KEY) === "1";
   } catch (_) {}
 
+  const chatBox = document.getElementById("chatBox");
+  const chatInput = document.getElementById("chatInput");
+  const chatSendBtn = document.getElementById("chatSendBtn");
+  const chatResetBtn = document.getElementById("chatResetBtn");
+  const chatLiveBtn = document.getElementById("chatLiveBtn");
+
   function saveChatBonus() {
     try {
       localStorage.setItem(CHAT_BONUS_KEY, chatBonus ? "1" : "0");
@@ -1513,12 +1517,6 @@
     if (chatBusy) return;
     chatSendBtn.textContent = chatBonus ? "Kirim · Gratis ✨" : "Kirim · 1⚡";
   }
-
-  const chatBox = document.getElementById("chatBox");
-  const chatInput = document.getElementById("chatInput");
-  const chatSendBtn = document.getElementById("chatSendBtn");
-  const chatResetBtn = document.getElementById("chatResetBtn");
-  const chatLiveBtn = document.getElementById("chatLiveBtn");
 
   // Format **tebal**, ## judul, dan list tanpa innerHTML (anti-XSS)
   function setFormattedMessage(el, rawText) {
@@ -1587,7 +1585,6 @@
   }
 
   function loadChatMemory() {
-    // 1. Muat profil & catatan jangka panjang
     try {
       const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
       if (savedProfile && typeof savedProfile === "object") {
@@ -1598,7 +1595,6 @@
       }
     } catch (_) {}
 
-    // 2. Ambil nama otomatis dari Telegram Mini App jika belum tersimpan
     try {
       const tgUser =
         window.Telegram &&
@@ -1611,7 +1607,6 @@
       }
     } catch (_) {}
 
-    // 3. Muat riwayat obrolan & pastikan bergantian user/assistant dengan rapi
     try {
       const savedHistory = JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || "[]");
       if (Array.isArray(savedHistory)) {
@@ -1622,7 +1617,6 @@
             typeof item.content === "string" &&
             item.content.trim() !== ""
         );
-        // Pastikan selalu diawali 'user' dan berpasangan user-assistant
         while (valid.length && valid[0].role !== "user") {
           valid.shift();
         }
@@ -1635,7 +1629,6 @@
       chatHistory = [];
     }
 
-    // 4. Tampilkan kembali riwayat chat di layar
     chatBox.replaceChildren();
     if (chatHistory.length > 0) {
       chatHistory.forEach(item => {
@@ -1645,13 +1638,12 @@
           item.role === "assistant"
         );
       });
-      updateChatSendButton();
     } else {
       appendChatBubble("bot", getGreetingText());
     }
+    updateChatSendButton();
   }
 
-  // Tangkap nama & fakta penting pengguna secara otomatis (tanpa biaya API!)
   function detectProfileUpdates(userText) {
     let updated = false;
 
@@ -1690,7 +1682,174 @@
     }
   }
 
-  function buildSystemPrompt(isLive) {
+  // =========================================================
+  // MESIN DATA LIVE GRATIS (CUACA, KURS, BERITA, WIKI)
+  // =========================================================
+  async function fetchJsonWithTimeout(url, ms = 4500) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function extractCityName(text) {
+    const cleaned = text.replace(/[?!.,]/g, " ");
+    const m1 = cleaned.match(/\bdi\s+(?:kota\s+)?([a-zA-Z]+(?:\s+[a-zA-Z]+)?)/i);
+    const m2 = cleaned.match(/\b(?:cuaca|suhu|prakiraan)\s+(?:kota\s+)?([a-zA-Z]+(?:\s+[a-zA-Z]+)?)/i);
+    let candidate = (m1 && m1[1]) || (m2 && m2[1]) || "";
+    candidate = candidate
+      .replace(/\b(hari|ini|besok|sekarang|saat|nanti|gimana|bagaimana|berapa|ya|gak|nggak|tidak|kah|apa)\b/gi, "")
+      .trim();
+    return candidate.length >= 3 ? candidate : "Jakarta";
+  }
+
+  function weatherCodeToText(code) {
+    if (code === 0) return "Cerah";
+    if (code <= 3) return "Cerah berawan / Berawan";
+    if (code === 45 || code === 48) return "Berkabut";
+    if (code >= 51 && code <= 57) return "Gerimis";
+    if (code >= 61 && code <= 67) return "Hujan";
+    if (code >= 71 && code <= 77) return "Salju";
+    if (code >= 80 && code <= 82) return "Hujan deras";
+    if (code >= 95) return "Badai petir";
+    return "Berawan";
+  }
+
+  async function fetchLiveWeather(userText) {
+    const city = extractCityName(userText);
+    const geo = await fetchJsonWithTimeout(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(city) +
+        "&count=1&language=id"
+    );
+    const place = geo && geo.results && geo.results[0];
+    if (!place) return "";
+
+    const forecast = await fetchJsonWithTimeout(
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+        place.latitude +
+        "&longitude=" +
+        place.longitude +
+        "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2"
+    );
+    if (!forecast || !forecast.current) return "";
+
+    const c = forecast.current;
+    const d = forecast.daily || {};
+    const maxT = d.temperature_2m_max && d.temperature_2m_max[0];
+    const minT = d.temperature_2m_min && d.temperature_2m_min[0];
+    const rainProb = d.precipitation_probability_max && d.precipitation_probability_max[0];
+
+    return (
+      "[CUACA LIVE - " +
+      place.name +
+      (place.country ? ", " + place.country : "") +
+      ": Suhu sekarang " +
+      c.temperature_2m +
+      "°C, Kondisi: " +
+      weatherCodeToText(c.weather_code) +
+      ", Kelembapan " +
+      c.relative_humidity_2m +
+      "%, Angin " +
+      c.wind_speed_10m +
+      " km/jam" +
+      (minT !== undefined && maxT !== undefined ? ", Rentang hari ini " + minT + "–" + maxT + "°C" : "") +
+      (rainProb !== undefined ? ", Peluang hujan " + rainProb + "%" : "") +
+      "]"
+    );
+  }
+
+  async function fetchLiveRates() {
+    let data = await fetchJsonWithTimeout(
+      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/idr.json"
+    );
+    if (!data || !data.idr) {
+      data = await fetchJsonWithTimeout(
+        "https://latest.currency-api.pages.dev/v1/currencies/idr.json"
+      );
+    }
+    if (!data || !data.idr) return "";
+
+    const r = data.idr;
+    const toIdr = code => (r[code] ? "Rp " + Math.round(1 / r[code]).toLocaleString("id-ID") : null);
+    const items = [
+      ["1 USD", toIdr("usd")],
+      ["1 EUR", toIdr("eur")],
+      ["1 SGD", toIdr("sgd")],
+      ["1 MYR", toIdr("myr")],
+      ["1 AUD", toIdr("aud")],
+      ["1 GBP", toIdr("gbp")],
+      ["1 SAR", toIdr("sar")],
+      ["100 JPY", r.jpy ? "Rp " + Math.round(100 / r.jpy).toLocaleString("id-ID") : null],
+      ["1 BTC", toIdr("btc")],
+      ["1 TON", toIdr("ton")]
+    ]
+      .filter(pair => pair[1])
+      .map(pair => pair[0] + " = " + pair[1]);
+
+    return "[KURS LIVE (" + (data.date || "hari ini") + "): " + items.join(" | ") + "]";
+  }
+
+  async function fetchLiveNews() {
+    const rssUrl = "https://news.google.com/rss?hl=id&gl=ID&ceid=ID:id";
+    const data = await fetchJsonWithTimeout(
+      "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl),
+      5000
+    );
+    if (!data || !Array.isArray(data.items) || data.items.length === 0) return "";
+    const headlines = data.items
+      .slice(0, 5)
+      .map((item, idx) => idx + 1 + ". " + String(item.title || "").trim());
+    return "[BERITA TERKINI INDONESIA: " + headlines.join(" ; ") + "]";
+  }
+
+  async function fetchLiveWiki(userText) {
+    const query = userText
+      .replace(/[?!.,]/g, " ")
+      .replace(/\b(siapa|apa|dimana|kapan|berapa|bagaimana|tolong|cari|info|tentang|sekarang|hari ini|terbaru)\b/gi, "")
+      .trim();
+    if (query.length < 3) return "";
+
+    const data = await fetchJsonWithTimeout(
+      "https://id.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&srsearch=" +
+        encodeURIComponent(query) +
+        "&format=json&origin=*"
+    );
+    const results = data && data.query && data.query.search;
+    if (!Array.isArray(results) || results.length === 0) return "";
+
+    const snippets = results.map(
+      item => item.title + ": " + String(item.snippet || "").replace(/<[^>]+>/g, "")
+    );
+    return "[INFO WIKIPEDIA: " + snippets.join(" | ") + "]";
+  }
+
+  async function gatherLiveContext(userText) {
+    const tasks = [];
+    const needWeather = /\b(cuaca|suhu|hujan|panas|dingin|cerah|mendung|prakiraan|iklim|angin)\b/i.test(userText);
+    const needRates = /\b(kurs|dolar|dollar|usd|idr|rupiah|euro|eur|yen|jpy|ringgit|myr|sgd|riyal|sar|pound|gbp|aud|mata uang|bitcoin|btc|eth|ton|kripto|crypto|usdt)\b/i.test(userText);
+    const needNews = /\b(berita|kabar|terbaru|terkini|trending|viral|headline)\b/i.test(userText);
+
+    if (needWeather) tasks.push(fetchLiveWeather(userText));
+    if (needRates) tasks.push(fetchLiveRates());
+    if (needNews) tasks.push(fetchLiveNews());
+
+    if (tasks.length === 0) {
+      tasks.push(fetchLiveWiki(userText));
+    }
+
+    const results = await Promise.all(tasks);
+    return results.filter(Boolean).join("\n");
+  }
+
+  function buildSystemPrompt(isLive, liveContext) {
     const nowStr = new Date().toLocaleString("id-ID", {
       dateStyle: "full",
       timeStyle: "short"
@@ -1731,9 +1890,13 @@
         " Jangan bersikap seperti orang baru kenal; lanjutkan hubungan akrab dengan pengguna.";
     }
 
-    if (isLive) {
+    if (isLive && liveContext) {
       prompt +=
-        " Gunakan pencarian web terbaru untuk menjawab pertanyaan cuaca, kurs mata uang, harga, atau berita secara akurat dan ringkas.";
+        " Berikut adalah DATA LIVE REALTIME terbaru dari internet—gunakan data ini sebagai acuan utama untuk menjawab pertanyaan pengguna dengan jelas dan akurat:\n" +
+        liveContext;
+    } else if (isLive) {
+      prompt +=
+        " Mode Live aktif, namun data eksternal spesifik tidak ditemukan. Jawab sejujurnya jika memerlukan data real-time yang belum tersedia.";
     }
 
     return prompt;
@@ -1770,6 +1933,11 @@
     const replyText = typeof rawContent === "string" ? rawContent.trim() : "";
     if (!replyText) {
       throw new Error("EMPTY_REPLY");
+    }
+    if (/uses the paid balance only/i.test(replyText)) {
+      const err = new Error("PAID_ONLY");
+      err.httpStatus = 402;
+      throw err;
     }
     return replyText;
   }
@@ -1818,33 +1986,31 @@
     appendChatBubble("user", userText);
     const botBubble = appendChatBubble(
       "bot",
-      chatLiveMode ? "🌐 BHEY sedang mencari info terbaru..." : "⏳ BHEY sedang mengetik..."
+      chatLiveMode ? "🌐 BHEY sedang mengambil data live..." : "⏳ BHEY sedang mengetik..."
     );
-
-    const messagesPayload = [
-      { role: "system", content: buildSystemPrompt(chatLiveMode) },
-      ...chatHistory.slice(-MAX_CONTEXT_MESSAGES),
-      { role: "user", content: userText }
-    ];
 
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 45000);
 
     try {
-      let replyText = "";
+      let liveContext = "";
       if (chatLiveMode) {
-        try {
-          replyText = await requestChatCompletion(userKey, CHAT_MODEL_LIVE, messagesPayload, controller.signal);
-        } catch (liveErr) {
-          if (liveErr.httpStatus === 400 || liveErr.httpStatus === 404) {
-            replyText = await requestChatCompletion(userKey, CHAT_MODEL_LIVE_FALLBACK, messagesPayload, controller.signal);
-          } else {
-            throw liveErr;
-          }
-        }
-      } else {
-        replyText = await requestChatCompletion(userKey, CHAT_MODEL_CASUAL, messagesPayload, controller.signal);
+        liveContext = await gatherLiveContext(userText);
+        botBubble.textContent = "⏳ BHEY sedang merangkum data...";
       }
+
+      const messagesPayload = [
+        { role: "system", content: buildSystemPrompt(chatLiveMode, liveContext) },
+        ...chatHistory.slice(-MAX_CONTEXT_MESSAGES),
+        { role: "user", content: userText }
+      ];
+
+      const replyText = await requestChatCompletion(
+        userKey,
+        CHAT_MODEL,
+        messagesPayload,
+        controller.signal
+      );
 
       chatHistory.push({ role: "user", content: userText });
       chatHistory.push({ role: "assistant", content: replyText });
@@ -1873,7 +2039,7 @@
           "🔑 Sesi Akses AI kedaluwarsa (401). Silakan aktifkan ulang di atas. Energy dikembalikan.";
       } else if (err.httpStatus === 402) {
         botBubble.textContent =
-          "🪙 Saldo Pollen akun Pollinations habis/mencapai limit (402). Energy dikembalikan.";
+          "🪙 Saldo Pollen akun Pollinations habis/memerlukan saldo berbayar (402). Energy dikembalikan.";
       } else if (err.httpStatus === 429) {
         botBubble.textContent =
           "⏳ Server sedang padat (429). Tunggu sebentar lalu coba lagi. Energy dikembalikan.";
@@ -1897,7 +2063,7 @@
     chatLiveBtn.textContent = chatLiveMode ? "🌐 Live: ON" : "🌐 Live: OFF";
     showToast(
       chatLiveMode
-        ? "🌐 Mode Info Live aktif! Cocok untuk cuaca, kurs & berita."
+        ? "🌐 Mode Info Live aktif! (Cuaca, Kurs, Berita & Wiki Gratis)"
         : "💬 Kembali ke mode obrolan santai."
     );
   });
