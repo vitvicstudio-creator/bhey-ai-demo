@@ -769,7 +769,7 @@
     </div>
 
     <p class="small">
-      1 pesan = 1 Energy. Tekan Enter untuk baris baru, lalu klik Kirim.
+      2 pesan = 1 Energy (1x kirim berbayar otomatis dapat 1x kirim gratis!). Tekan Enter untuk baris baru.
     </p>
   </section>
 
@@ -1486,6 +1486,7 @@
 
   const PROFILE_KEY = "bhey_chat_profile_v1";
   const CHAT_HISTORY_KEY = "bhey_chat_history_v1";
+  const CHAT_BONUS_KEY = "bhey_chat_bonus_v1";
   const MAX_STORED_MESSAGES = 40;
   const MAX_CONTEXT_MESSAGES = 16;
   const MAX_USER_NOTES = 8;
@@ -1497,6 +1498,21 @@
   let chatHistory = [];
   let chatBusy = false;
   let chatLiveMode = false;
+  let chatBonus = false;
+  try {
+    chatBonus = localStorage.getItem(CHAT_BONUS_KEY) === "1";
+  } catch (_) {}
+
+  function saveChatBonus() {
+    try {
+      localStorage.setItem(CHAT_BONUS_KEY, chatBonus ? "1" : "0");
+    } catch (_) {}
+  }
+
+  function updateChatSendButton() {
+    if (chatBusy) return;
+    chatSendBtn.textContent = chatBonus ? "Kirim · Gratis ✨" : "Kirim · 1⚡";
+  }
 
   const chatBox = document.getElementById("chatBox");
   const chatInput = document.getElementById("chatInput");
@@ -1629,6 +1645,7 @@
           item.role === "assistant"
         );
       });
+      updateChatSendButton();
     } else {
       appendChatBubble("bot", getGreetingText());
     }
@@ -1774,14 +1791,21 @@
       return;
     }
 
-    if (energy < CHAT_COST) {
+    const usingBonus = chatBonus;
+    if (!usingBonus && energy < CHAT_COST) {
       showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
       appendChatBubble("bot", '⚡ Energy kamu habis! Klik tombol "▶ Isi Energy +5" di atas dulu ya.');
       return;
     }
 
-    energy -= CHAT_COST;
-    renderEnergy();
+    if (usingBonus) {
+      chatBonus = false;
+    } else {
+      energy -= CHAT_COST;
+      renderEnergy();
+      chatBonus = true;
+    }
+    saveChatBonus();
 
     detectProfileUpdates(userText);
 
@@ -1832,8 +1856,14 @@
       setFormattedMessage(botBubble, replyText);
       chatBox.scrollTop = chatBox.scrollHeight;
     } catch (err) {
-      energy += CHAT_COST;
-      renderEnergy();
+      if (usingBonus) {
+        chatBonus = true;
+      } else {
+        energy += CHAT_COST;
+        renderEnergy();
+        chatBonus = false;
+      }
+      saveChatBonus();
 
       if (err.name === "AbortError") {
         botBubble.textContent = "⏳ Waktu tunggu terlalu lama. Energy dikembalikan, coba kirim ulang.";
@@ -1855,7 +1885,7 @@
       window.clearTimeout(timer);
       chatBusy = false;
       chatSendBtn.disabled = false;
-      chatSendBtn.textContent = "Kirim · 1⚡";
+      updateChatSendButton();
     }
   }
 
