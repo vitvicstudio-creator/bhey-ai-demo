@@ -1477,15 +1477,23 @@
     }
   });
   // =========================================================
-  // TAB 2: BHEY CHAT AI (BYOP POLLINATIONS + LIVE WEB)
+  // TAB 2: BHEY CHAT AI (BYOP + LIVE WEB + ANTI-AMNESIA)
   // =========================================================
   const CHAT_COST = 1;
   const CHAT_MODEL_CASUAL = "openai";
   const CHAT_MODEL_LIVE = "perplexity-fast";
   const CHAT_MODEL_LIVE_FALLBACK = "gemini-search";
-  const CHAT_SYSTEM_PROMPT =
-    "Kamu adalah BHEY, asisten AI yang santai, ramah, humoris, cerdas, dan suka membantu dalam bahasa Indonesia kasual yang sopan. Tulis jawaban dengan rapi memakai baris baru dan poin sederhana, TANPA menggunakan simbol Markdown seperti ## atau tanda pagar.";
 
+  const PROFILE_KEY = "bhey_chat_profile_v1";
+  const CHAT_HISTORY_KEY = "bhey_chat_history_v1";
+  const MAX_STORED_MESSAGES = 40;
+  const MAX_CONTEXT_MESSAGES = 16;
+  const MAX_USER_NOTES = 8;
+
+  const CHAT_SYSTEM_PROMPT =
+    "Kamu adalah BHEY, asisten AI yang santai, ramah, humoris, cerdas, dan setia dalam bahasa Indonesia kasual yang sopan. Tulis jawaban rapi memakai baris baru dan poin sederhana, TANPA menggunakan simbol Markdown seperti ## atau tanda pagar.";
+
+  let userProfile = { name: "", notes: [] };
   let chatHistory = [];
   let chatBusy = false;
   let chatLiveMode = false;
@@ -1534,6 +1542,184 @@
     chatBox.appendChild(bubble);
     chatBox.scrollTop = chatBox.scrollHeight;
     return bubble;
+  }
+
+  function saveUserProfile() {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+    } catch (_) {}
+  }
+
+  function saveChatHistory() {
+    try {
+      localStorage.setItem(
+        CHAT_HISTORY_KEY,
+        JSON.stringify(chatHistory.slice(-MAX_STORED_MESSAGES))
+      );
+    } catch (_) {}
+  }
+
+  function getGreetingText() {
+    if (userProfile.name) {
+      return (
+        "Halo lagi, " +
+        userProfile.name +
+        "! 👋 Ingatan kita masih aman nih. Mau lanjut ngobrol, cari ide gambar, atau cek info Live hari ini?"
+      );
+    }
+    return "Halo! Aku BHEY 👋 Mau ngobrol santai, minta ide prompt gambar, atau cek info terbaru (nyalakan tombol 🌐 Live di atas)? Boleh kenalan dulu, namamu siapa?";
+  }
+
+  function loadChatMemory() {
+    // 1. Muat profil & catatan jangka panjang
+    try {
+      const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if (savedProfile && typeof savedProfile === "object") {
+        userProfile.name = typeof savedProfile.name === "string" ? savedProfile.name : "";
+        userProfile.notes = Array.isArray(savedProfile.notes)
+          ? savedProfile.notes.filter(n => typeof n === "string").slice(-MAX_USER_NOTES)
+          : [];
+      }
+    } catch (_) {}
+
+    // 2. Ambil nama otomatis dari Telegram Mini App jika belum tersimpan
+    try {
+      const tgUser =
+        window.Telegram &&
+        window.Telegram.WebApp &&
+        window.Telegram.WebApp.initDataUnsafe &&
+        window.Telegram.WebApp.initDataUnsafe.user;
+      if (tgUser && tgUser.first_name && !userProfile.name) {
+        userProfile.name = String(tgUser.first_name).trim();
+        saveUserProfile();
+      }
+    } catch (_) {}
+
+    // 3. Muat riwayat obrolan & pastikan bergantian user/assistant dengan rapi
+    try {
+      const savedHistory = JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || "[]");
+      if (Array.isArray(savedHistory)) {
+        const valid = savedHistory.filter(
+          item =>
+            item &&
+            (item.role === "user" || item.role === "assistant") &&
+            typeof item.content === "string" &&
+            item.content.trim() !== ""
+        );
+        // Pastikan selalu diawali 'user' dan berpasangan user-assistant
+        while (valid.length && valid[0].role !== "user") {
+          valid.shift();
+        }
+        if (valid.length % 2 !== 0) {
+          valid.pop();
+        }
+        chatHistory = valid.slice(-MAX_STORED_MESSAGES);
+      }
+    } catch (_) {
+      chatHistory = [];
+    }
+
+    // 4. Tampilkan kembali riwayat chat di layar
+    chatBox.replaceChildren();
+    if (chatHistory.length > 0) {
+      chatHistory.forEach(item => {
+        appendChatBubble(
+          item.role === "user" ? "user" : "bot",
+          item.content,
+          item.role === "assistant"
+        );
+      });
+    } else {
+      appendChatBubble("bot", getGreetingText());
+    }
+  }
+
+  // Tangkap nama & fakta penting pengguna secara otomatis (tanpa biaya API!)
+  function detectProfileUpdates(userText) {
+    let updated = false;
+
+    const nameMatch = userText.match(
+      /(?:nama(?:ku|\s+saya|\s+aku)|panggil(?:\s+aku|\s+saya)?(?:\s+dengan)?)\s+(?:adalah\s+)?([a-zA-Z0-9_.-]{2,24})/i
+    );
+    if (nameMatch && nameMatch[1]) {
+      const candidate = nameMatch[1].trim();
+      const blacklist = [
+        "apa", "siapa", "kamu", "bhey", "aku", "saya",
+        "ini", "itu", "yang", "saja", "aja", "ya", "dong", "nih"
+      ];
+      if (!blacklist.includes(candidate.toLowerCase())) {
+        userProfile.name = candidate;
+        updated = true;
+      }
+    }
+
+    if (
+      /\b(aku suka|saya suka|hobiku|hobi saya|proyekku|proyek saya|aku lagi bikin|saya sedang membuat|pekerjaanku|aku kerja|aku tinggal di|saya tinggal di)\b/i.test(
+        userText
+      )
+    ) {
+      const note = userText.replace(/\s+/g, " ").trim().slice(0, 120);
+      if (note && !userProfile.notes.includes(note)) {
+        userProfile.notes.push(note);
+        if (userProfile.notes.length > MAX_USER_NOTES) {
+          userProfile.notes = userProfile.notes.slice(-MAX_USER_NOTES);
+        }
+        updated = true;
+      }
+    }
+
+    if (updated) {
+      saveUserProfile();
+    }
+  }
+
+  function buildSystemPrompt(isLive) {
+    const nowStr = new Date().toLocaleString("id-ID", {
+      dateStyle: "full",
+      timeStyle: "short"
+    });
+
+    let prompt = CHAT_SYSTEM_PROMPT + " Waktu saat ini: " + nowStr + ".";
+
+    if (userProfile.name) {
+      prompt +=
+        " Nama pengguna adalah " +
+        userProfile.name +
+        ". Ingat dan panggil namanya secara akrab dan alami.";
+    }
+
+    if (userProfile.notes.length > 0) {
+      prompt +=
+        " Catatan fakta penting tentang pengguna ini: " +
+        userProfile.notes.join(" | ") +
+        ".";
+    }
+
+    if (chatHistory.length > MAX_CONTEXT_MESSAGES) {
+      const olderUserTopics = chatHistory
+        .slice(0, -MAX_CONTEXT_MESSAGES)
+        .filter(m => m.role === "user")
+        .slice(-6)
+        .map(m => m.content.replace(/\s+/g, " ").trim().slice(0, 75));
+      if (olderUserTopics.length > 0) {
+        prompt +=
+          " Ringkasan topik obrolan terdahulu yang pernah dibahas: " +
+          olderUserTopics.join(" ; ") +
+          ".";
+      }
+    }
+
+    if (chatHistory.length > 0 || userProfile.name) {
+      prompt +=
+        " Jangan bersikap seperti orang baru kenal; lanjutkan hubungan akrab dengan pengguna.";
+    }
+
+    if (isLive) {
+      prompt +=
+        " Gunakan pencarian web terbaru untuk menjawab pertanyaan cuaca, kurs mata uang, harga, atau berita secara akurat dan ringkas.";
+    }
+
+    return prompt;
   }
 
   async function requestChatCompletion(userKey, modelName, messagesPayload, signal) {
@@ -1597,6 +1783,8 @@
     energy -= CHAT_COST;
     renderEnergy();
 
+    detectProfileUpdates(userText);
+
     chatBusy = true;
     chatSendBtn.disabled = true;
     chatSendBtn.textContent = "⏳...";
@@ -1609,20 +1797,9 @@
       chatLiveMode ? "🌐 BHEY sedang mencari info terbaru..." : "⏳ BHEY sedang mengetik..."
     );
 
-    const nowStr = new Date().toLocaleString("id-ID", {
-      dateStyle: "full",
-      timeStyle: "short"
-    });
-    const systemContent = chatLiveMode
-      ? CHAT_SYSTEM_PROMPT +
-        " Waktu perangkat saat ini: " +
-        nowStr +
-        ". Gunakan pencarian web terbaru untuk menjawab pertanyaan cuaca, kurs mata uang, harga, atau berita secara akurat dan ringkas."
-      : CHAT_SYSTEM_PROMPT;
-
     const messagesPayload = [
-      { role: "system", content: systemContent },
-      ...chatHistory.slice(-10),
+      { role: "system", content: buildSystemPrompt(chatLiveMode) },
+      ...chatHistory.slice(-MAX_CONTEXT_MESSAGES),
       { role: "user", content: userText }
     ];
 
@@ -1647,9 +1824,10 @@
 
       chatHistory.push({ role: "user", content: userText });
       chatHistory.push({ role: "assistant", content: replyText });
-      if (chatHistory.length > 20) {
-        chatHistory = chatHistory.slice(-20);
+      if (chatHistory.length > MAX_STORED_MESSAGES) {
+        chatHistory = chatHistory.slice(-MAX_STORED_MESSAGES);
       }
+      saveChatHistory();
 
       setFormattedMessage(botBubble, replyText);
       chatBox.scrollTop = chatBox.scrollHeight;
@@ -1697,12 +1875,15 @@
   chatResetBtn.addEventListener("click", () => {
     if (chatBusy) return;
     chatHistory = [];
+    saveChatHistory();
     chatBox.replaceChildren();
     appendChatBubble(
       "bot",
-      "Obrolan sudah direset! ✨ Ada topik baru atau ide gambar apa yang mau kita bahas?"
+      userProfile.name
+        ? "Layar chat dibersihkan, " + userProfile.name + "! ✨ Tenang, aku tetap ingat namamu kok. Mau bahas apa sekarang?"
+        : "Obrolan sudah dibersihkan! ✨ Ada topik baru atau ide gambar apa yang mau kita bahas?"
     );
-    showToast("🗑️ Riwayat chat dibersihkan.");
+    showToast("🧹 Layar chat dibersihkan (Ingatan utama tetap aman!).");
   });
 
   chatInput.addEventListener("input", () => {
@@ -1716,6 +1897,7 @@
   renderEnergy();
   renderAuthState();
   handleOAuthCallback();
+  loadChatMemory();
 
 })();
 </script>
