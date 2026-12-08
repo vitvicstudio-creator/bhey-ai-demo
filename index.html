@@ -470,6 +470,105 @@
       .tab-button { font-size: 11px; }
       .energy { padding: 11px; }
     }
+    /* CHAT AI STYLES */
+    .chat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chat-reset {
+      border: 1px solid #48486b;
+      border-radius: 8px;
+      background: #1b1b36;
+      color: #dcdcef;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .chat-box {
+      height: 320px;
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid #2d2d50;
+      border-radius: 12px;
+      background: #101022;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-msg {
+      max-width: 86%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: #2b1d4d;
+      border: 1px solid #a855f788;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: #1c1c38;
+      border: 1px solid #00f0ff44;
+      color: #e8e8f5;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-height: 44px;
+      max-height: 110px;
+      padding: 10px 12px;
+      border: 1px solid #48486b;
+      border-radius: 10px;
+      background: #222244;
+      color: white;
+      font-size: 13px;
+      line-height: 1.4;
+      font-family: Arial, sans-serif;
+      resize: none;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .chat-send {
+      border: 0;
+      border-radius: 10px;
+      background: var(--cyan);
+      color: #07121b;
+      padding: 12px 13px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .chat-send:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
   </style>
 </head>
 
@@ -611,14 +710,36 @@
 
   <!-- CHAT AI -->
   <section class="panel" id="chatPanel" hidden>
-    <h2>💬 BHEY Chat</h2>
-
-    <div class="notice">
-      🚧 <strong>Chat AI sedang dikembangkan.</strong><br><br>
-      Kami sedang menyiapkan pengalaman percakapan
-      yang lebih cerdas dan personal.<br><br>
-      Tunggu kehadiran BHEY sebagai teman ngobrolmu!
+    <div class="chat-head">
+      <h2 style="margin: 0;">💬 BHEY Chat</h2>
+      <button class="chat-reset" id="chatResetBtn" type="button">🗑️ Reset</button>
     </div>
+
+    <p class="hint" style="margin-bottom: 12px;">
+      Ngobrol santai, cari ide, atau minta BHEY bantu bikinin deskripsi gambar!
+    </p>
+
+    <div class="chat-box" id="chatBox" aria-live="polite">
+      <div class="chat-msg bot">Halo! Aku BHEY 👋 Mau ngobrol santai, curhat, atau minta bantuan bikin ide prompt gambar keren? Langsung ketik aja di bawah!</div>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        rows="1"
+        maxlength="1500"
+        placeholder="Ketik pesan ke BHEY..."
+        required
+      ></textarea>
+      <button class="chat-send" id="chatSendBtn" type="submit">
+        Kirim · 1⚡
+      </button>
+    </form>
+
+    <p class="small">
+      1 pesan = 1 Energy. Obrolan tersimpan selama halaman masih terbuka.
+    </p>
   </section>
 
   <!-- GIF MAKER -->
@@ -1331,6 +1452,159 @@
   handleOAuthCallback();
 
 })();
+// =========================================================
+  // TAB 2: BHEY CHAT AI (BYOP POLLINATIONS)
+  // =========================================================
+  const CHAT_COST = 1;
+  const CHAT_MODEL = "openai";
+  const CHAT_SYSTEM_PROMPT =
+    "Kamu adalah BHEY, asisten AI yang santai, ramah, humoris, cerdas, dan suka membantu dalam bahasa Indonesia kasual yang sopan. Jawab dengan jelas, ringkas, dan menyenangkan.";
+
+  let chatHistory = [];
+  let chatBusy = false;
+
+  const chatBox = document.getElementById("chatBox");
+  const chatForm = document.getElementById("chatForm");
+  const chatInput = document.getElementById("chatInput");
+  const chatSendBtn = document.getElementById("chatSendBtn");
+  const chatResetBtn = document.getElementById("chatResetBtn");
+
+  function appendChatBubble(role, text) {
+    const bubble = document.createElement("div");
+    bubble.className = "chat-msg " + (role === "user" ? "user" : "bot");
+    bubble.textContent = text;
+    chatBox.appendChild(bubble);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return bubble;
+  }
+
+  chatResetBtn.addEventListener("click", () => {
+    if (chatBusy) return;
+    chatHistory = [];
+    chatBox.replaceChildren();
+    appendChatBubble(
+      "bot",
+      "Obrolan sudah direset! ✨ Ada topik baru atau ide gambar apa yang mau kita bahas?"
+    );
+    showToast("🗑️ Riwayat chat dibersihkan.");
+  });
+
+  // Tekan Enter untuk kirim (Shift+Enter untuk baris baru)
+  chatInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      chatForm.requestSubmit();
+    }
+  });
+
+  chatForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (chatBusy) return;
+
+    const userKey = getUserKey();
+    if (!userKey) {
+      showToast("🔑 Aktifkan Akses AI dulu di bagian atas (pakai Google / GitHub)!");
+      connectButton.focus();
+      return;
+    }
+
+    const userText = chatInput.value.trim();
+    if (!userText) return;
+
+    if (energy < CHAT_COST) {
+      showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
+      return;
+    }
+
+    energy -= CHAT_COST;
+    renderEnergy();
+
+    chatBusy = true;
+    chatSendBtn.disabled = true;
+    chatSendBtn.textContent = "⏳...";
+    chatInput.value = "";
+
+    appendChatBubble("user", userText);
+    const botBubble = appendChatBubble("bot", "⏳ BHEY sedang mengetik...");
+
+    const messagesPayload = [
+      { role: "system", content: CHAT_SYSTEM_PROMPT },
+      ...chatHistory.slice(-10),
+      { role: "user", content: userText }
+    ];
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 45000);
+
+    try {
+      const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + userKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: CHAT_MODEL,
+          messages: messagesPayload
+        }),
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        const err = new Error("HTTP_" + response.status);
+        err.httpStatus = response.status;
+        throw err;
+      }
+
+      const data = await response.json();
+      const rawContent =
+        data &&
+        data.choices &&
+        data.choices[0] &&
+        data.choices[0].message &&
+        data.choices[0].message.content;
+
+      const replyText = typeof rawContent === "string" ? rawContent.trim() : "";
+      if (!replyText) {
+        throw new Error("EMPTY_REPLY");
+      }
+
+      chatHistory.push({ role: "user", content: userText });
+      chatHistory.push({ role: "assistant", content: replyText });
+      if (chatHistory.length > 20) {
+        chatHistory = chatHistory.slice(-20);
+      }
+
+      botBubble.textContent = replyText;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (err) {
+      energy += CHAT_COST;
+      renderEnergy();
+
+      if (err.name === "AbortError") {
+        botBubble.textContent = "⏳ Waktu tunggu terlalu lama. Energy dikembalikan, coba kirim ulang.";
+      } else if (err.httpStatus === 401) {
+        setUserKey("");
+        botBubble.textContent =
+          "🔑 Sesi Akses AI kedaluwarsa (401). Silakan aktifkan ulang di atas. Energy dikembalikan.";
+      } else if (err.httpStatus === 402) {
+        botBubble.textContent =
+          "🪙 Saldo Pollen akun Pollinations habis/mencapai limit (402). Energy dikembalikan.";
+      } else if (err.httpStatus === 429) {
+        botBubble.textContent =
+          "⏳ Server sedang padat (429). Tunggu sebentar lalu coba lagi. Energy dikembalikan.";
+      } else {
+        botBubble.textContent =
+          "❌ Gagal membalas (" + (err.httpStatus || err.message || "Network Error") + "). Energy dikembalikan.";
+      }
+    } finally {
+      window.clearTimeout(timer);
+      chatBusy = false;
+      chatSendBtn.disabled = false;
+      chatSendBtn.textContent = "Kirim · 1⚡";
+      chatInput.focus();
+    }
+  });
 </script>
 
 </body>
