@@ -723,19 +723,18 @@
       <div class="chat-msg bot">Halo! Aku BHEY 👋 Mau ngobrol santai, curhat, atau minta bantuan bikin ide prompt gambar keren? Langsung ketik aja di bawah!</div>
     </div>
 
-    <form class="chat-form" id="chatForm">
+    <div class="chat-form" id="chatForm">
       <textarea
         class="chat-input"
         id="chatInput"
         rows="1"
         maxlength="1500"
         placeholder="Ketik pesan ke BHEY..."
-        required
       ></textarea>
-      <button class="chat-send" id="chatSendBtn" type="submit">
+      <button class="chat-send" id="chatSendBtn" type="button">
         Kirim · 1⚡
       </button>
-    </form>
+    </div>
 
     <p class="small">
       1 pesan = 1 Energy. Obrolan tersimpan selama halaman masih terbuka.
@@ -872,7 +871,7 @@
   // =========================================================
   function getUserKey() {
     try {
-      const k = sessionStorage.getItem(SESSION_TOKEN_KEY) || "";
+      const k = localStorage.getItem(SESSION_TOKEN_KEY) || "";
       return k.trim();
     } catch (_) {
       return "";
@@ -882,9 +881,9 @@
   function setUserKey(token) {
     try {
       if (token) {
-        sessionStorage.setItem(SESSION_TOKEN_KEY, token.trim());
+        localStorage.setItem(SESSION_TOKEN_KEY, token.trim());
       } else {
-        sessionStorage.removeItem(SESSION_TOKEN_KEY);
+        localStorage.removeItem(SESSION_TOKEN_KEY);
       }
     } catch (_) {}
     renderAuthState();
@@ -1445,14 +1444,7 @@
         "❌ Gambar gagal dibuat (" + (err.httpStatus || err.message || "Network Error") + "). Energy dikembalikan.";
     }
   });
-
-  initTelegramApp();
-  renderEnergy();
-  renderAuthState();
-  handleOAuthCallback();
-
-})();
-// =========================================================
+  // =========================================================
   // TAB 2: BHEY CHAT AI (BYOP POLLINATIONS)
   // =========================================================
   const CHAT_COST = 1;
@@ -1464,7 +1456,6 @@
   let chatBusy = false;
 
   const chatBox = document.getElementById("chatBox");
-  const chatForm = document.getElementById("chatForm");
   const chatInput = document.getElementById("chatInput");
   const chatSendBtn = document.getElementById("chatSendBtn");
   const chatResetBtn = document.getElementById("chatResetBtn");
@@ -1478,41 +1469,26 @@
     return bubble;
   }
 
-  chatResetBtn.addEventListener("click", () => {
-    if (chatBusy) return;
-    chatHistory = [];
-    chatBox.replaceChildren();
-    appendChatBubble(
-      "bot",
-      "Obrolan sudah direset! ✨ Ada topik baru atau ide gambar apa yang mau kita bahas?"
-    );
-    showToast("🗑️ Riwayat chat dibersihkan.");
-  });
-
-  // Tekan Enter untuk kirim (Shift+Enter untuk baris baru)
-  chatInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      chatForm.requestSubmit();
-    }
-  });
-
-  chatForm.addEventListener("submit", async event => {
-    event.preventDefault();
+  async function sendChatMessage() {
     if (chatBusy) return;
 
     const userKey = getUserKey();
     if (!userKey) {
-      showToast("🔑 Aktifkan Akses AI dulu di bagian atas (pakai Google / GitHub)!");
-      connectButton.focus();
+      showToast("🔑 Aktifkan Akses AI dulu di bagian atas!");
+      appendChatBubble("bot", "🔒 Aktifkan Akses AI dulu di kotak paling atas (pakai Google / GitHub) supaya aku bisa membalas ya!");
       return;
     }
 
     const userText = chatInput.value.trim();
-    if (!userText) return;
+    if (!userText) {
+      showToast("📝 Ketik pesan terlebih dahulu.");
+      chatInput.focus();
+      return;
+    }
 
     if (energy < CHAT_COST) {
       showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
+      appendChatBubble("bot", '⚡ Energy kamu habis! Klik tombol "▶ Isi Energy +5" di atas dulu ya.');
       return;
     }
 
@@ -1602,9 +1578,35 @@
       chatBusy = false;
       chatSendBtn.disabled = false;
       chatSendBtn.textContent = "Kirim · 1⚡";
-      chatInput.focus();
+    }
+  }
+
+  chatResetBtn.addEventListener("click", () => {
+    if (chatBusy) return;
+    chatHistory = [];
+    chatBox.replaceChildren();
+    appendChatBubble(
+      "bot",
+      "Obrolan sudah direset! ✨ Ada topik baru atau ide gambar apa yang mau kita bahas?"
+    );
+    showToast("🗑️ Riwayat chat dibersihkan.");
+  });
+
+  chatSendBtn.addEventListener("click", sendChatMessage);
+
+  chatInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendChatMessage();
     }
   });
+
+  initTelegramApp();
+  renderEnergy();
+  renderAuthState();
+  handleOAuthCallback();
+
+})();
 </script>
 
 </body>
