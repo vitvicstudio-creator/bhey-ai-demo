@@ -2451,15 +2451,26 @@
 
   function drawGifEffectFrame(ctx, images, effect, frameIdx, totalFrames, size) {
     const progress = frameIdx / totalFrames;
-    const wave = Math.sin(progress * Math.PI * 2);
-    const primaryImg = images[0];
+    const framesPerImg =
+      images.length > 1 && effect !== "slideshow"
+        ? 8
+        : Math.max(1, Math.floor(totalFrames / images.length));
+    const activeImgIdx =
+      images.length > 1
+        ? Math.min(Math.floor(frameIdx / framesPerImg), images.length - 1)
+        : 0;
+    const primaryImg = images[activeImgIdx];
+    const localProgress =
+      images.length > 1 && effect !== "slideshow"
+        ? (frameIdx % framesPerImg) / framesPerImg
+        : progress;
+    const localWave = Math.sin(localProgress * Math.PI * 2);
 
     ctx.fillStyle = "#0a0a1a";
     ctx.fillRect(0, 0, size, size);
 
     if (effect === "slideshow" && images.length > 1) {
-      const framesPerImg = Math.floor(totalFrames / images.length);
-      const imgIdx = Math.min(Math.floor(frameIdx / framesPerImg), images.length - 1);
+      const imgIdx = activeImgIdx;
       const localIdx = frameIdx % framesPerImg;
       const nextImg = images[(imgIdx + 1) % images.length];
       const zoom = 1 + (localIdx / framesPerImg) * 0.06;
@@ -2478,8 +2489,8 @@
         ctx.restore();
       }
     } else if (effect === "bounce") {
-      const angle = wave * 0.09;
-      const offsetY = -Math.abs(Math.cos(progress * Math.PI * 2)) * 18;
+      const angle = localWave * 0.09;
+      const offsetY = -Math.abs(Math.cos(localProgress * Math.PI * 2)) * 18;
       ctx.save();
       ctx.translate(size / 2, size / 2 + offsetY);
       ctx.rotate(angle);
@@ -2510,7 +2521,7 @@
         ctx.restore();
       }
     } else if (effect === "sparkle") {
-      const zoom = 1.02 + Math.sin(progress * Math.PI * 2) * 0.02;
+      const zoom = 1.02 + Math.sin(localProgress * Math.PI * 2) * 0.02;
       ctx.save();
       ctx.translate(size / 2, size / 2);
       ctx.scale(zoom, zoom);
@@ -2532,8 +2543,8 @@
         ctx.restore();
       }
     } else {
-      // Pulse / Zoom Napas (default)
-      const zoom = 1.0 + (0.5 + 0.5 * wave) * 0.14;
+      // Pulse / Zoom Napas
+      const zoom = 1.0 + (0.5 + 0.5 * localWave) * 0.14;
       ctx.save();
       ctx.translate(size / 2, size / 2);
       ctx.scale(zoom, zoom);
@@ -2588,7 +2599,11 @@
       const effectiveEffect =
         gifSelectedEffect === "slideshow" && images.length === 1 ? "pulse" : gifSelectedEffect;
       const totalFrames =
-        effectiveEffect === "slideshow" ? images.length * 6 : 16;
+        effectiveEffect === "slideshow"
+          ? images.length * 6
+          : images.length > 1
+            ? images.length * 8
+            : 16;
 
       const canvas = document.createElement("canvas");
       canvas.width = GIF_SIZE;
