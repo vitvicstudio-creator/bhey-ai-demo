@@ -437,6 +437,119 @@
       line-height: 1.4;
     }
 
+    /* TAB 3: GIF MAKER STYLES */
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .result-actions .download {
+      margin-top: 0;
+    }
+
+    .gif-btn-alt {
+      background: #1b2d4d;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    .gif-source-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gif-file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 8px;
+      border: 1px dashed var(--cyan);
+      border-radius: 10px;
+      background: #1a223d;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .gif-studio-btn {
+      padding: 10px 8px;
+      border: 1px solid #a855f799;
+      border-radius: 10px;
+      background: #241942;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .gif-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .gif-thumb-item {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #48486b;
+      background: #101022;
+    }
+
+    .gif-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gif-thumb-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(10, 10, 26, 0.85);
+      color: #ff7b7b;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 20px;
+    }
+
+    .gif-text-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .gif-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #48486b;
+      border-radius: 9px;
+      background: #222244;
+      color: white;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .gif-input:focus {
+      border-color: var(--cyan);
+    }
+
     /* Toast Notifikasi Halus */
     .toast {
       position: fixed;
@@ -777,11 +890,61 @@
   <section class="panel" id="gifPanel" hidden>
     <h2>✨ BHEY GIF Maker</h2>
 
-    <div class="notice">
-      🚧 <strong>GIF Maker masih dalam tahap rancangan.</strong><br><br>
-      Fitur ini akan dikembangkan setelah
-      BHEY Studio siap.
+    <p class="hint">
+      Sulap gambar AI atau foto galerimu jadi GIF bergerak (cocok untuk stiker Telegram/WA &amp; meme)!
+    </p>
+
+    <div class="gif-source-bar">
+      <label class="gif-file-label" for="gifFileInput">
+        📁 Pilih 1–5 Foto
+      </label>
+      <input id="gifFileInput" type="file" accept="image/*" multiple hidden>
+
+      <button class="gif-studio-btn" id="gifFromStudioBtn" type="button">
+        🎨 Pakai Hasil Studio
+      </button>
     </div>
+
+    <div class="gif-thumbs" id="gifThumbs"></div>
+
+    <div class="option-group">
+      <span class="field-label">🎬 Efek Gerak</span>
+      <div class="chip-row" id="gifEffectChips">
+        <button class="chip-button active" data-effect="pulse" type="button">💓 Zoom Napas</button>
+        <button class="chip-button" data-effect="bounce" type="button">🕺 Joget Meme</button>
+        <button class="chip-button" data-effect="glitch" type="button">⚡ Glitch Neon</button>
+        <button class="chip-button" data-effect="sparkle" type="button">✨ Sparkle</button>
+        <button class="chip-button" data-effect="slideshow" type="button">🎞️ Slideshow</button>
+      </div>
+    </div>
+
+    <div class="option-group" style="margin-top: 12px;">
+      <span class="field-label">⏱️ Kecepatan</span>
+      <div class="chip-row" id="gifSpeedChips">
+        <button class="chip-button" data-speed="slow" type="button">🐢 Santai</button>
+        <button class="chip-button active" data-speed="normal" type="button">⚡ Normal</button>
+        <button class="chip-button" data-speed="fast" type="button">🔥 Ngebut</button>
+      </div>
+    </div>
+
+    <div class="option-group" style="margin-top: 12px;">
+      <span class="field-label">💬 Teks Meme (Opsional)</span>
+      <div class="gif-text-grid">
+        <input class="gif-input" id="gifTopText" type="text" maxlength="32" placeholder="Teks atas (misal: OTW)">
+        <input class="gif-input" id="gifBottomText" type="text" maxlength="32" placeholder="Teks bawah (misal: CUAN!)">
+      </div>
+    </div>
+
+    <button class="primary" id="gifGenerateBtn" type="button">
+      ✨ Buat GIF Sekarang · 1 Energy
+    </button>
+
+    <div class="result" id="gifResult" aria-live="polite"></div>
+
+    <p class="small">
+      Pembuatan GIF diproses langsung di perangkatmu (tanpa antrean server).
+      Ukuran output 480×480 px.
+    </p>
   </section>
 
   <aside class="ad-slot">
@@ -845,6 +1008,7 @@
   let requestFinished = true;
   let toastTimer = null;
   let currentObjectUrl = null;
+  let lastStudioBlob = null;
   let selectedStyle = "raw";
   let selectedRatio = "1:1";
 
@@ -1426,6 +1590,7 @@
       }
 
       currentObjectUrl = URL.createObjectURL(blob);
+      lastStudioBlob = blob;
 
       finishRequest();
       status.textContent = "✨ Gambar berhasil dibuat!";
@@ -1435,12 +1600,24 @@
       image.src = currentObjectUrl;
       imageResult.appendChild(image);
 
+      const actionRow = document.createElement("div");
+      actionRow.className = "result-actions";
+
       const downloadBtn = document.createElement("button");
       downloadBtn.type = "button";
       downloadBtn.className = "download";
       downloadBtn.textContent = "📥 Simpan Gambar";
       downloadBtn.addEventListener("click", () => downloadBlobImage(currentObjectUrl));
-      imageResult.appendChild(downloadBtn);
+
+      const toGifBtn = document.createElement("button");
+      toGifBtn.type = "button";
+      toGifBtn.className = "download gif-btn-alt";
+      toGifBtn.textContent = "✨ Jadikan GIF";
+      toGifBtn.addEventListener("click", () => sendBlobToGifMaker(blob, "Hasil Studio AI"));
+
+      actionRow.appendChild(downloadBtn);
+      actionRow.appendChild(toGifBtn);
+      imageResult.appendChild(actionRow);
 
     } catch (err) {
       finishRequest();
@@ -2089,6 +2266,399 @@
 
   chatSendBtn.addEventListener("click", sendChatMessage);
 
+// =========================================================
+  // TAB 3: BHEY GIF MAKER (100% LOKAL DI PERANGKAT VIA GIFENC)
+  // =========================================================
+  const GIF_COST = 1;
+  const GIF_SIZE = 480;
+
+  let gifSourceItems = [];
+  let gifSelectedEffect = "pulse";
+  let gifSelectedSpeed = "normal";
+  let gifBusy = false;
+  let gifOutputUrl = null;
+  let gifencCache = null;
+
+  const gifFileInput = document.getElementById("gifFileInput");
+  const gifFromStudioBtn = document.getElementById("gifFromStudioBtn");
+  const gifThumbs = document.getElementById("gifThumbs");
+  const gifTopText = document.getElementById("gifTopText");
+  const gifBottomText = document.getElementById("gifBottomText");
+  const gifGenerateBtn = document.getElementById("gifGenerateBtn");
+  const gifResult = document.getElementById("gifResult");
+
+  async function loadGifenc() {
+    if (gifencCache) return gifencCache;
+    try {
+      gifencCache = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm");
+    } catch (_) {
+      gifencCache = await import("https://unpkg.com/gifenc@1.0.3");
+    }
+    return gifencCache;
+  }
+
+  function renderGifThumbs() {
+    gifThumbs.replaceChildren();
+    if (gifSourceItems.length === 0) {
+      const info = document.createElement("span");
+      info.style.fontSize = "11px";
+      info.style.color = "var(--muted)";
+      info.textContent = "Belum ada gambar dipilih. Pilih foto dari galeri atau hasil BHEY Studio.";
+      gifThumbs.appendChild(info);
+      return;
+    }
+
+    gifSourceItems.forEach((item, index) => {
+      const box = document.createElement("div");
+      box.className = "gif-thumb-item";
+
+      const img = document.createElement("img");
+      img.src = item.previewUrl;
+      img.alt = item.label || "Gambar GIF";
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "gif-thumb-remove";
+      removeBtn.textContent = "×";
+      removeBtn.title = "Hapus gambar";
+      removeBtn.addEventListener("click", () => {
+        if (gifBusy) return;
+        URL.revokeObjectURL(item.previewUrl);
+        gifSourceItems.splice(index, 1);
+        renderGifThumbs();
+      });
+
+      box.appendChild(img);
+      box.appendChild(removeBtn);
+      gifThumbs.appendChild(box);
+    });
+  }
+
+  function addGifBlobs(blobs, labelPrefix, replaceExisting = false) {
+    if (replaceExisting) {
+      gifSourceItems.forEach(item => URL.revokeObjectURL(item.previewUrl));
+      gifSourceItems = [];
+    }
+    blobs.forEach((blob, i) => {
+      if (gifSourceItems.length >= 5) return;
+      gifSourceItems.push({
+        blob: blob,
+        previewUrl: URL.createObjectURL(blob),
+        label: labelPrefix + " " + (i + 1)
+      });
+    });
+
+    // Jika lebih dari 1 foto, otomatis sarankan mode Slideshow
+    if (gifSourceItems.length > 1 && gifSelectedEffect !== "slideshow") {
+      gifSelectedEffect = "slideshow";
+      document.querySelectorAll("#gifEffectChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.effect === "slideshow");
+      });
+      showToast("🎞️ Terdeteksi multi-foto, efek otomatis ke Slideshow!");
+    }
+    renderGifThumbs();
+  }
+
+  function sendBlobToGifMaker(blob, label) {
+    addGifBlobs([blob], label || "Studio", true);
+    setTab("gif");
+    showToast("✨ Gambar masuk ke GIF Maker! Pilih efek lalu klik Buat GIF.");
+  }
+
+  gifFileInput.addEventListener("change", () => {
+    const files = Array.from(gifFileInput.files || []).filter(f => f.type.startsWith("image/"));
+    if (files.length === 0) return;
+    addGifBlobs(files.slice(0, 5), "Foto", true);
+    gifFileInput.value = "";
+  });
+
+  gifFromStudioBtn.addEventListener("click", () => {
+    if (!lastStudioBlob) {
+      showToast("🎨 Buat gambar dulu di Tab Buat Gambar, baru klik tombol ini!");
+      return;
+    }
+    addGifBlobs([lastStudioBlob], "Studio", true);
+    showToast("🎨 Gambar terbaru dari BHEY Studio berhasil dimuat!");
+  });
+
+  document.querySelectorAll("#gifEffectChips .chip-button").forEach(button => {
+    button.addEventListener("click", () => {
+      if (gifBusy) return;
+      gifSelectedEffect = button.dataset.effect || "pulse";
+      document.querySelectorAll("#gifEffectChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+    });
+  });
+
+  document.querySelectorAll("#gifSpeedChips .chip-button").forEach(button => {
+    button.addEventListener("click", () => {
+      if (gifBusy) return;
+      gifSelectedSpeed = button.dataset.speed || "normal";
+      document.querySelectorAll("#gifSpeedChips .chip-button").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+    });
+  });
+
+  function loadImageFromBlob(blob) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("IMAGE_LOAD_FAIL"));
+      };
+      img.src = url;
+    });
+  }
+
+  function drawImageCover(ctx, img, dx, dy, dw, dh) {
+    const sw = img.naturalWidth || img.width;
+    const sh = img.naturalHeight || img.height;
+    const scale = Math.max(dw / sw, dh / sh);
+    const rw = sw * scale;
+    const rh = sh * scale;
+    const rx = dx + (dw - rw) / 2;
+    const ry = dy + (dh - rh) / 2;
+    ctx.drawImage(img, rx, ry, rw, rh);
+  }
+
+  function drawMemeText(ctx, text, isTop, size) {
+    const clean = text.trim().toUpperCase();
+    if (!clean) return;
+    ctx.save();
+    let fontSize = Math.round(size * 0.085);
+    ctx.font = "900 " + fontSize + "px Impact, Arial Black, Arial, sans-serif";
+    while (ctx.measureText(clean).width > size - 28 && fontSize > 18) {
+      fontSize -= 2;
+      ctx.font = "900 " + fontSize + "px Impact, Arial Black, Arial, sans-serif";
+    }
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.18));
+    ctx.strokeStyle = "#000000";
+    ctx.fillStyle = "#ffffff";
+    const y = isTop ? fontSize + 14 : size - 16;
+    ctx.strokeText(clean, size / 2, y, size - 20);
+    ctx.fillText(clean, size / 2, y, size - 20);
+    ctx.restore();
+  }
+
+  function drawGifEffectFrame(ctx, images, effect, frameIdx, totalFrames, size) {
+    const progress = frameIdx / totalFrames;
+    const wave = Math.sin(progress * Math.PI * 2);
+    const primaryImg = images[0];
+
+    ctx.fillStyle = "#0a0a1a";
+    ctx.fillRect(0, 0, size, size);
+
+    if (effect === "slideshow" && images.length > 1) {
+      const framesPerImg = Math.floor(totalFrames / images.length);
+      const imgIdx = Math.min(Math.floor(frameIdx / framesPerImg), images.length - 1);
+      const localIdx = frameIdx % framesPerImg;
+      const nextImg = images[(imgIdx + 1) % images.length];
+      const zoom = 1 + (localIdx / framesPerImg) * 0.06;
+
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-size / 2, -size / 2);
+      drawImageCover(ctx, images[imgIdx], 0, 0, size, size);
+      ctx.restore();
+
+      if (localIdx === framesPerImg - 1) {
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        drawImageCover(ctx, nextImg, 0, 0, size, size);
+        ctx.restore();
+      }
+    } else if (effect === "bounce") {
+      const angle = wave * 0.09;
+      const offsetY = -Math.abs(Math.cos(progress * Math.PI * 2)) * 18;
+      ctx.save();
+      ctx.translate(size / 2, size / 2 + offsetY);
+      ctx.rotate(angle);
+      ctx.scale(1.12, 1.12);
+      ctx.translate(-size / 2, -size / 2);
+      drawImageCover(ctx, primaryImg, 0, 0, size, size);
+      ctx.restore();
+    } else if (effect === "glitch") {
+      const jitterX = frameIdx % 3 === 0 ? (frameIdx % 2 === 0 ? 10 : -10) : 0;
+      const jitterY = frameIdx % 4 === 0 ? -4 : 0;
+      drawImageCover(ctx, primaryImg, jitterX, jitterY, size, size);
+
+      if (frameIdx % 2 === 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = frameIdx % 4 === 0 ? "#00f0ff" : "#a855f7";
+        ctx.fillRect(0, (frameIdx * 37) % size, size, 28);
+        ctx.restore();
+      }
+      if (frameIdx % 3 === 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.drawImage(
+          ctx.canvas,
+          0, (frameIdx * 53) % (size - 40), size, 36,
+          jitterX * -1.8, (frameIdx * 53) % (size - 40), size, 36
+        );
+        ctx.restore();
+      }
+    } else if (effect === "sparkle") {
+      const zoom = 1.02 + Math.sin(progress * Math.PI * 2) * 0.02;
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-size / 2, -size / 2);
+      drawImageCover(ctx, primaryImg, 0, 0, size, size);
+      ctx.restore();
+
+      for (let p = 0; p < 22; p++) {
+        const px = ((p * 73 + 29) % (size - 20)) + 10;
+        const py = ((p * 47 + progress * size) % size);
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin((progress + p * 0.13) * Math.PI * 2));
+        const r = (p % 3) + 2;
+        ctx.save();
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = p % 2 === 0 ? "#00f0ff" : "#fde047";
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      // Pulse / Zoom Napas (default)
+      const zoom = 1.0 + (0.5 + 0.5 * wave) * 0.14;
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-size / 2, -size / 2);
+      drawImageCover(ctx, primaryImg, 0, 0, size, size);
+      ctx.restore();
+    }
+
+    drawMemeText(ctx, gifTopText.value, true, size);
+    drawMemeText(ctx, gifBottomText.value, false, size);
+  }
+
+  gifGenerateBtn.addEventListener("click", async () => {
+    if (gifBusy) return;
+
+    if (gifSourceItems.length === 0) {
+      showToast("🖼️ Pilih dulu gambar dari galeri atau klik 'Pakai Hasil Studio'!");
+      return;
+    }
+
+    if (energy < GIF_COST) {
+      showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
+      return;
+    }
+
+    energy -= GIF_COST;
+    renderEnergy();
+
+    gifBusy = true;
+    gifGenerateBtn.disabled = true;
+    gifGenerateBtn.textContent = "⏳ Sedang merangkai GIF...";
+
+    if (gifOutputUrl) {
+      URL.revokeObjectURL(gifOutputUrl);
+      gifOutputUrl = null;
+    }
+
+    gifResult.replaceChildren();
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "⚙️ Menyiapkan mesin GIF...";
+    gifResult.appendChild(status);
+
+    try {
+      const [{ GIFEncoder, quantize, applyPalette }, images] = await Promise.all([
+        loadGifenc(),
+        Promise.all(gifSourceItems.map(item => loadImageFromBlob(item.blob)))
+      ]);
+
+      const speedMap = { slow: 140, normal: 85, fast: 50 };
+      const delayMs = speedMap[gifSelectedSpeed] || 85;
+      const effectiveEffect =
+        gifSelectedEffect === "slideshow" && images.length === 1 ? "pulse" : gifSelectedEffect;
+      const totalFrames =
+        effectiveEffect === "slideshow" ? images.length * 6 : 16;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = GIF_SIZE;
+      canvas.height = GIF_SIZE;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      const gif = GIFEncoder();
+
+      for (let i = 0; i < totalFrames; i++) {
+        status.textContent =
+          "✨ Merangkai frame " + (i + 1) + " / " + totalFrames + "...";
+        drawGifEffectFrame(ctx, images, effectiveEffect, i, totalFrames, GIF_SIZE);
+
+        const rgba = ctx.getImageData(0, 0, GIF_SIZE, GIF_SIZE).data;
+        const palette = quantize(rgba, 256);
+        const index = applyPalette(rgba, palette);
+
+        gif.writeFrame(index, GIF_SIZE, GIF_SIZE, {
+          palette: palette,
+          delay: delayMs,
+          repeat: i === 0 ? 0 : undefined
+        });
+
+        await new Promise(resolve => window.setTimeout(resolve, 0));
+      }
+
+      gif.finish();
+      const bytes = new Uint8Array(gif.bytes());
+      const gifBlob = new Blob([bytes], { type: "image/gif" });
+      gifOutputUrl = URL.createObjectURL(gifBlob);
+
+      status.textContent =
+        "🎉 GIF jadi! (" + Math.round(gifBlob.size / 1024) + " KB)";
+
+      const outImg = document.createElement("img");
+      outImg.src = gifOutputUrl;
+      outImg.alt = "Hasil GIF BHEY-AI";
+      gifResult.appendChild(outImg);
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.className = "download";
+      dlBtn.textContent = "📥 Simpan GIF (.gif)";
+      dlBtn.addEventListener("click", () => {
+        try {
+          const a = document.createElement("a");
+          a.href = gifOutputUrl;
+          a.download = "bhey-ai-" + Date.now() + ".gif";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast("📥 File .gif disimpan!");
+        } catch (_) {
+          window.open(gifOutputUrl, "_blank", "noopener,noreferrer");
+        }
+      });
+      gifResult.appendChild(dlBtn);
+    } catch (err) {
+      energy += GIF_COST;
+      renderEnergy();
+      status.textContent =
+        "❌ Gagal membuat GIF (" + (err.message || "Error") + "). Energy dikembalikan.";
+    } finally {
+      gifBusy = false;
+      gifGenerateBtn.disabled = false;
+      gifGenerateBtn.textContent = "✨ Buat GIF Sekarang · 1 Energy";
+    }
+  });
+
+  renderGifThumbs();
   initTelegramApp();
   renderEnergy();
   renderAuthState();
