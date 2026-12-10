@@ -1944,6 +1944,68 @@
     return aliasKota[candidate.toLowerCase()] || candidate;
   }
 
+  function weatherCodeToText(code) {
+    if (code === 0) return "Cerah";
+    if (code <= 3) return "Cerah berawan / Berawan";
+    if (code === 45 || code === 48) return "Berkabut";
+    if (code >= 51 && code <= 57) return "Gerimis";
+    if (code >= 61 && code <= 67) return "Hujan";
+    if (code >= 71 && code <= 77) return "Salju";
+    if (code >= 80 && code <= 82) return "Hujan deras";
+    if (code >= 95) return "Badai petir";
+    return "Berawan";
+  }
+
+  async function fetchLiveWeather(userText) {
+    const city = extractCityName(userText);
+    const geo = await fetchJsonWithTimeout(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(city) +
+        "&count=1&language=id",
+      7000
+    );
+    const place = (geo && geo.results && geo.results[0]) || {
+      name: "Jakarta",
+      country: "Indonesia",
+      latitude: -6.2088,
+      longitude: 106.8456
+    };
+
+    const forecast = await fetchJsonWithTimeout(
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+        place.latitude +
+        "&longitude=" +
+        place.longitude +
+        "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2",
+      7000
+    );
+    if (!forecast || !forecast.current) return "";
+
+    const c = forecast.current;
+    const d = forecast.daily || {};
+    const maxT = d.temperature_2m_max && d.temperature_2m_max[0];
+    const minT = d.temperature_2m_min && d.temperature_2m_min[0];
+    const rainProb = d.precipitation_probability_max && d.precipitation_probability_max[0];
+
+    return (
+      "[CUACA LIVE - " +
+      place.name +
+      (place.country ? ", " + place.country : "") +
+      ": Suhu sekarang " +
+      c.temperature_2m +
+      "°C, Kondisi: " +
+      weatherCodeToText(c.weather_code) +
+      ", Kelembapan " +
+      c.relative_humidity_2m +
+      "%, Angin " +
+      c.wind_speed_10m +
+      " km/jam" +
+      (minT !== undefined && maxT !== undefined ? ", Rentang hari ini " + minT + "–" + maxT + "°C" : "") +
+      (rainProb !== undefined ? ", Peluang hujan " + rainProb + "%" : "") +
+      "]"
+    );
+  }
+
   async function fetchLiveRates() {
     let data = await fetchJsonWithTimeout(
       "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/idr.json"
