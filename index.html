@@ -10,6 +10,8 @@
 
   <!-- Integrasi Resmi Telegram Mini App -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- SDK Iklan Monetag Telegram Mini App -->
+  <script src='//libtl.com/sdk.js' data-zone='12468392' data-sdk='show_12468392'></script>
 
   <style>
     :root {
@@ -817,14 +819,12 @@
   </section>
 
   <aside class="ad-slot">
-    📢 <strong>RUANG IKLAN BHEY-AI</strong><br>
-    Area ini masih contoh tampilan.
-    Belum menayangkan iklan sungguhan.
+    ⚡ <strong>DUKUNG BHEY-AI TETAP GRATIS</strong><br>
+    Kehabisan Energy? Klik tombol <strong>▶ Isi Energy +5</strong> di atas dan tonton iklan singkat!
   </aside>
 
   <p class="small">
-    BHEY-AI versi 2.0 (0-Login).
-    Energy dan pengisiannya masih simulasi lokal di perangkat.
+    BHEY-AI v2.0 · Gratis tanpa login pihak ketiga.
   </p>
 
   <p class="small" style="text-align: center; margin-top: 8px;">
@@ -1037,19 +1037,46 @@
     button.addEventListener("click", () => setTab(button.dataset.tab));
   });
 
-  watchAdButton.addEventListener("click", () => {
+  watchAdButton.addEventListener("click", async () => {
+    if (watchAdButton.disabled) return;
+
+    const showAd = window.show_12468392;
+    if (typeof showAd !== "function") {
+      showToast("⚠️ Iklan belum siap. Cek koneksi internet atau matikan AdBlock/Private DNS.");
+      return;
+    }
+
     watchAdButton.disabled = true;
-    watchAdButton.textContent = "⏳ Simulasi...";
+    watchAdButton.textContent = "⏳ Memuat iklan...";
 
-    window.setTimeout(() => {
-      energy += 5;
-      renderEnergy();
-
+    let selesai = false;
+    const pengamanTimer = window.setTimeout(() => {
+      if (selesai) return;
+      selesai = true;
       watchAdButton.disabled = false;
       watchAdButton.textContent = "▶ Isi Energy +5";
+      showToast("⏳ Iklan terlalu lama dimuat. Silakan coba lagi sebentar.");
+    }, 25000);
 
-      showToast("⚡ Energy +5 berhasil diisi! (Mode simulasi lokal)");
-    }, 1200);
+    try {
+      await showAd();
+      if (selesai) return;
+      selesai = true;
+      window.clearTimeout(pengamanTimer);
+
+      energy += 5;
+      renderEnergy();
+      showToast("⚡ Berhasil! +5 Energy ditambahkan. Selamat berkarya!");
+    } catch (_) {
+      if (selesai) return;
+      selesai = true;
+      window.clearTimeout(pengamanTimer);
+
+      showToast("😅 Iklan tidak tersedia atau ditutup sebelum selesai. Coba lagi sebentar ya!");
+    } finally {
+      watchAdButton.disabled = false;
+      watchAdButton.textContent = "▶ Isi Energy +5";
+    }
   });
 
   // =========================================================
