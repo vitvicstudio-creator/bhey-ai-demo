@@ -121,21 +121,22 @@
       cursor: wait;
     }
 
+    /* 4 Tab Rapi 2x2 */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
 
     .tab-button {
-      min-height: 46px;
-      padding: 9px 5px;
+      min-height: 44px;
+      padding: 9px 8px;
       border: 1px solid #a855f777;
       border-radius: 12px;
       background: var(--panel2);
       color: white;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
@@ -191,6 +192,22 @@
     }
 
     textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    select.tts-select {
+      width: 100%;
+      padding: 11px 10px;
+      border: 1px solid #48486b;
+      border-radius: 10px;
+      background: #222244;
+      color: white;
+      font-size: 13px;
+      font-family: Arial, sans-serif;
+      outline: none;
+    }
+
+    select.tts-select:focus {
       border-color: var(--cyan);
     }
 
@@ -270,6 +287,27 @@
     .primary:disabled {
       opacity: .55;
       cursor: wait;
+    }
+
+    .tts-btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .tts-btn-row .primary {
+      margin-top: 0;
+    }
+
+    .tts-stop-btn {
+      padding: 14px 16px;
+      border: 1px solid #f43f5e88;
+      border-radius: 10px;
+      background: #2b1628;
+      color: #fda4af;
+      font-weight: 800;
+      font-size: 13px;
     }
 
     .result {
@@ -361,6 +399,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -369,6 +408,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .chat-live-toggle {
@@ -376,7 +416,7 @@
       border-radius: 8px;
       background: #1b1b36;
       color: #dcdcef;
-      padding: 6px 9px;
+      padding: 6px 8px;
       font-size: 11px;
       font-weight: 700;
     }
@@ -392,7 +432,7 @@
       border-radius: 8px;
       background: #1b1b36;
       color: #dcdcef;
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-size: 11px;
       font-weight: 700;
     }
@@ -437,6 +477,30 @@
 
     .chat-msg strong {
       color: var(--cyan);
+    }
+
+    .chat-tts-bar {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .chat-speak-btn {
+      border: 1px solid #00f0ff55;
+      border-radius: 7px;
+      background: #14223a;
+      color: var(--cyan);
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .chat-speak-btn.speaking {
+      border-color: #f43f5e88;
+      background: #33172b;
+      color: #fda4af;
     }
 
     .chat-form {
@@ -607,7 +671,7 @@
 
     @media (max-width: 360px) {
       .logo { font-size: 30px; }
-      .tab-button { font-size: 11px; }
+      .tab-button { font-size: 11.5px; }
       .energy { padding: 11px; }
     }
   </style>
@@ -623,14 +687,14 @@
   </header>
 
   <!-- Pintu Penghubung ke BHEY Web Studio -->
-<div style="margin: 12px auto; text-align: center; max-width: 480px; padding: 0 12px;">
-  <a href="https://vitvicstudio-creator.github.io/bhey-web-studio/"
-     onclick="if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){event.preventDefault(); window.Telegram.WebApp.openLink(this.href);}"
-     target="_blank" rel="noopener"
-     style="display:block; background: linear-gradient(135deg, #f59e0b, #d97706); color:#0b0f19; font-weight:800; padding:10px 14px; border-radius:12px; text-decoration:none; font-size:13px; box-shadow: 0 4px 12px rgba(245,158,11,0.25);">
-    💼 Butuh Website / Bot AI untuk Bisnis? Cek BHEY Web Studio ↗
-  </a>
-</div>
+  <div style="margin: 12px auto; text-align: center; max-width: 480px; padding: 0 12px;">
+    <a href="https://vitvicstudio-creator.github.io/bhey-web-studio/"
+       onclick="if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink){event.preventDefault(); window.Telegram.WebApp.openLink(this.href);}"
+       target="_blank" rel="noopener"
+       style="display:block; background: linear-gradient(135deg, #f59e0b, #d97706); color:#0b0f19; font-weight:800; padding:10px 14px; border-radius:12px; text-decoration:none; font-size:13px; box-shadow: 0 4px 12px rgba(245,158,11,0.25);">
+      💼 Butuh Website / Bot AI untuk Bisnis? Cek BHEY Web Studio ↗
+    </a>
+  </div>
 
   <section class="energy">
     <div>⚡ Energy: <strong id="energyValue">10</strong></div>
@@ -653,6 +717,9 @@
     </button>
     <button class="tab-button" data-tab="gif" type="button">
       ✨ Stiker GIF
+    </button>
+    <button class="tab-button" data-tab="tts" type="button">
+      🔊 Suara TTS
     </button>
   </nav>
 
@@ -738,12 +805,15 @@
         <button class="chat-live-toggle" id="chatLiveBtn" type="button" aria-pressed="false">
           🌐 Live: OFF
         </button>
+        <button class="chat-live-toggle" id="chatAutoVoiceBtn" type="button" aria-pressed="false">
+          🗣️ Auto: OFF
+        </button>
         <button class="chat-reset" id="chatResetBtn" type="button">🗑️ Reset</button>
       </div>
     </div>
 
     <p class="hint" style="margin-bottom: 12px;">
-      Tanya apa saja untuk solusi cepat, atau nyalakan <strong>🌐 Live</strong> buat cek cuaca, kurs mata uang, &amp; berita terbaru!
+      Tanya apa saja untuk solusi cepat, klik <strong>🔊 Dengarkan</strong> di balasan AI, atau nyalakan <strong>🌐 Live</strong> buat info real-time!
     </p>
 
     <div class="chat-box" id="chatBox" aria-live="polite"></div>
@@ -763,7 +833,7 @@
     </div>
 
     <p class="small">
-      2 pesan = 1 Energy (1x kirim berbayar otomatis dapat 1x kirim gratis!). Tekan Enter untuk baris baru.
+      2 pesan = 1 Energy (1x kirim berbayar otomatis dapat 1x kirim gratis!). Fitur suara 100% gratis.
     </p>
   </section>
 
@@ -828,13 +898,74 @@
     </p>
   </section>
 
+  <!-- TAB 4: PEMBACA SUARA TTS BEBAS -->
+  <section class="panel" id="ttsPanel" hidden>
+    <h2>🔊 BHEY Suara (TTS Gratis)</h2>
+
+    <p class="hint">
+      Ketik atau tempel teks apa saja untuk dibacakan oleh BHEY-AI secara langsung. Cocok untuk naskah konten, pengumuman, atau bacaan santai!
+    </p>
+
+    <label class="field-label" for="ttsText">📝 Teks yang Ingin Dibacakan</label>
+    <textarea
+      id="ttsText"
+      maxlength="2000"
+      placeholder="Contoh: Halo semuanya! Selamat datang di markas BHEY-AI. Bikin gambar, ngobrol, sampai bikin stiker GIF gratis tanpa login..."
+    ></textarea>
+
+    <div class="description-info">
+      <span>100% gratis, diproses langsung di perangkatmu.</span>
+      <span id="ttsCharCount">0 / 2000</span>
+    </div>
+
+    <div class="option-group" style="margin-top: 13px;">
+      <label class="field-label" for="ttsVoiceSelect">🎙️ Pilihan Suara Perangkat</label>
+      <select class="tts-select" id="ttsVoiceSelect">
+        <option value="">Suara Indonesia Bawaan (Otomatis)</option>
+      </select>
+    </div>
+
+    <div class="option-group" style="margin-top: 12px;">
+      <span class="field-label">⏱️ Kecepatan Bicara</span>
+      <div class="chip-row" id="ttsSpeedChips">
+        <button class="chip-button" data-rate="0.85" type="button">🐢 Pelan (0.85x)</button>
+        <button class="chip-button active" data-rate="1.0" type="button">⚡ Normal (1x)</button>
+        <button class="chip-button" data-rate="1.2" type="button">🔥 Cepat (1.2x)</button>
+      </div>
+    </div>
+
+    <div class="option-group" style="margin-top: 12px;">
+      <span class="field-label">🎵 Nada Suara (Pitch)</span>
+      <div class="chip-row" id="ttsPitchChips">
+        <button class="chip-button" data-pitch="0.85" type="button">🎙️ Agak Berat</button>
+        <button class="chip-button active" data-pitch="1.0" type="button">🙂 Normal</button>
+        <button class="chip-button" data-pitch="1.15" type="button">✨ Agak Cerah</button>
+      </div>
+    </div>
+
+    <div class="tts-btn-row">
+      <button class="primary" id="ttsSpeakBtn" type="button">
+        🔊 Bacakan Sekarang · Gratis
+      </button>
+      <button class="tts-stop-btn" id="ttsStopBtn" type="button">
+        ⏹️ Stop
+      </button>
+    </div>
+
+    <p class="status" id="ttsStatus" style="margin-top: 12px; text-align: center;"></p>
+
+    <p class="small">
+      Tips: Untuk hasil suara paling halus di laptop, buka lewat browser Microsoft Edge (pilihan suara Indonesia Gadis / Ardi) atau Chrome.
+    </p>
+  </section>
+
   <aside class="ad-slot">
     ⚡ <strong>DUKUNG BHEY-AI TETAP GRATIS</strong><br>
     Kehabisan Energy? Klik tombol <strong>▶ Isi Energy +5</strong> di atas dan tonton iklan singkat!
   </aside>
 
   <p class="small">
-    BHEY-AI v2.0 · Gratis tanpa login pihak ketiga.
+    BHEY-AI v2.1 · Gratis tanpa login pihak ketiga.
   </p>
 
   <p class="small" style="text-align: center; margin-top: 8px;">
@@ -851,7 +982,7 @@
 (() => {
 
   // =========================================================
-  // KONFIGURASI BHEY-AI v2 (0-LOGIN CLOUDFLARE WORKER)
+  // KONFIGURASI BHEY-AI v2.1 (0-LOGIN CLOUDFLARE WORKER + TTS)
   // =========================================================
   const WORKER_API_BASE = "https://sayno-bhey-bot.vitvicstudio.workers.dev";
 
@@ -920,6 +1051,199 @@
       toastEl.classList.remove("show");
       toastTimer = null;
     }, 3500);
+  }
+
+  // =========================================================
+  // MESIN SUARA GRATIS (WEB SPEECH API - 0 SERVER)
+  // =========================================================
+  let speechSessionId = 0;
+  let activeSpeakButton = null;
+  let availableVoices = [];
+  let ttsRate = 1.0;
+  let ttsPitch = 1.0;
+
+  const ttsText = document.getElementById("ttsText");
+  const ttsCharCount = document.getElementById("ttsCharCount");
+  const ttsVoiceSelect = document.getElementById("ttsVoiceSelect");
+  const ttsSpeakBtn = document.getElementById("ttsSpeakBtn");
+  const ttsStopBtn = document.getElementById("ttsStopBtn");
+  const ttsStatus = document.getElementById("ttsStatus");
+
+  function hasSpeechSupport() {
+    return typeof window !== "undefined" &&
+      "speechSynthesis" in window &&
+      typeof window.SpeechSynthesisUtterance === "function";
+  }
+
+  function cleanTextForSpeech(rawText) {
+    return String(rawText || "")
+      .replace(/https?:\/\/\S+/gi, "tautan web")
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+      .replace(/\*\*/g, "")
+      .replace(/#{1,6}\s?/g, "")
+      .replace(/[`_~]/g, "")
+      .replace(/[•▪►⚡🌐🔊🗣️🧹✨🎉❌⏳📝👋]/g, ", ")
+      .replace(/\n+/g, ". ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function splitSpeechChunks(text, maxLen = 160) {
+    if (text.length <= maxLen) return [text];
+    const sentences = text.split(/(?<=[.!?])\s+/);
+    const chunks = [];
+    let current = "";
+
+    sentences.forEach(sentence => {
+      if (sentence.length > maxLen) {
+        if (current) {
+          chunks.push(current.trim());
+          current = "";
+        }
+        const words = sentence.split(/\s+/);
+        let part = "";
+        words.forEach(w => {
+          if ((part + " " + w).trim().length > maxLen) {
+            if (part) chunks.push(part.trim());
+            part = w;
+          } else {
+            part = (part + " " + w).trim();
+          }
+        });
+        if (part) chunks.push(part.trim());
+      } else if ((current + " " + sentence).trim().length > maxLen) {
+        if (current) chunks.push(current.trim());
+        current = sentence;
+      } else {
+        current = (current + " " + sentence).trim();
+      }
+    });
+    if (current) chunks.push(current.trim());
+    return chunks.filter(Boolean);
+  }
+
+  function resetActiveSpeakBtn() {
+    if (activeSpeakButton) {
+      activeSpeakButton.textContent = "🔊 Dengarkan";
+      activeSpeakButton.classList.remove("speaking");
+      activeSpeakButton = null;
+    }
+  }
+
+  function stopSpeech() {
+    speechSessionId += 1;
+    resetActiveSpeakBtn();
+    if (hasSpeechSupport()) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+    if (ttsStatus) ttsStatus.textContent = "";
+  }
+
+  function loadSpeechVoices() {
+    if (!hasSpeechSupport()) return;
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      availableVoices = voices;
+
+      const sorted = [...voices].sort((a, b) => {
+        const aId = /^id/i.test(a.lang) ? 0 : 1;
+        const bId = /^id/i.test(b.lang) ? 0 : 1;
+        return aId - bId;
+      });
+
+      const prevVal = ttsVoiceSelect.value;
+      ttsVoiceSelect.replaceChildren();
+
+      const autoOpt = document.createElement("option");
+      autoOpt.value = "";
+      autoOpt.textContent = "Suara Indonesia Bawaan (Otomatis)";
+      ttsVoiceSelect.appendChild(autoOpt);
+
+      sorted.slice(0, 25).forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = (/^id/i.test(v.lang) ? "🇮🇩 " : "") + v.name + " (" + v.lang + ")";
+        ttsVoiceSelect.appendChild(opt);
+      });
+
+      if (prevVal) ttsVoiceSelect.value = prevVal;
+    } catch (_) {}
+  }
+
+  if (hasSpeechSupport()) {
+    loadSpeechVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+    }
+  }
+
+  function speakText(rawText, options = {}) {
+    if (!hasSpeechSupport()) {
+      showToast("⚠️ Browser/WebView ini belum mendukung suara TTS. Coba buka lewat Chrome atau Edge.");
+      return;
+    }
+
+    const cleaned = cleanTextForSpeech(rawText);
+    if (!cleaned) {
+      showToast("📝 Tidak ada teks yang bisa dibacakan.");
+      return;
+    }
+
+    stopSpeech();
+    const mySession = speechSessionId;
+    const chunks = splitSpeechChunks(cleaned, 160);
+    const chosenVoiceName = options.voiceName !== undefined ? options.voiceName : ttsVoiceSelect.value;
+    const chosenVoice = availableVoices.find(v => v.name === chosenVoiceName) ||
+      availableVoices.find(v => /^id/i.test(v.lang)) ||
+      null;
+
+    if (options.buttonEl) {
+      activeSpeakButton = options.buttonEl;
+      activeSpeakButton.textContent = "⏹️ Stop";
+      activeSpeakButton.classList.add("speaking");
+    }
+    if (typeof options.onStart === "function") options.onStart();
+
+    let idx = 0;
+    function speakNext() {
+      if (mySession !== speechSessionId) return;
+      if (idx >= chunks.length) {
+        if (mySession === speechSessionId) {
+          resetActiveSpeakBtn();
+          if (typeof options.onEnd === "function") options.onEnd();
+        }
+        return;
+      }
+
+      const utt = new window.SpeechSynthesisUtterance(chunks[idx]);
+      utt.lang = chosenVoice ? chosenVoice.lang : "id-ID";
+      if (chosenVoice) utt.voice = chosenVoice;
+      utt.rate = options.rate || 1.0;
+      utt.pitch = options.pitch || 1.0;
+
+      utt.onend = () => {
+        idx += 1;
+        speakNext();
+      };
+      utt.onerror = () => {
+        if (mySession === speechSessionId) {
+          resetActiveSpeakBtn();
+          if (typeof options.onError === "function") options.onError();
+        }
+      };
+
+      try {
+        window.speechSynthesis.speak(utt);
+      } catch (_) {
+        resetActiveSpeakBtn();
+        if (typeof options.onError === "function") options.onError();
+      }
+    }
+
+    speakNext();
   }
 
   // =========================================================
@@ -1035,12 +1359,17 @@
     document.getElementById("imagePanel").hidden = tabName !== "image";
     document.getElementById("chatPanel").hidden = tabName !== "chat";
     document.getElementById("gifPanel").hidden = tabName !== "gif";
+    document.getElementById("ttsPanel").hidden = tabName !== "tts";
 
     document.querySelectorAll(".tab-button").forEach(button => {
       const active = button.dataset.tab === tabName;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+
+    if (tabName === "tts") {
+      loadSpeechVoices();
+    }
   }
 
   document.querySelectorAll(".tab-button").forEach(button => {
@@ -1265,7 +1594,7 @@
   });
 
   // =========================================================
-  // TAB 2: BHEY CHAT AI (GROQ 0-LOGIN + LIVE + ANTI-AMNESIA)
+  // TAB 2: BHEY CHAT AI (GROQ + LIVE + ANTI-AMNESIA + SUARA)
   // =========================================================
   const CHAT_COST = 1;
 
@@ -1288,6 +1617,7 @@
   let chatHistory = [];
   let chatBusy = false;
   let chatLiveMode = false;
+  let chatAutoVoice = false;
   let chatBonus = false;
   try {
     chatBonus = localStorage.getItem(CHAT_BONUS_KEY) === "1";
@@ -1298,6 +1628,7 @@
   const chatSendBtn = document.getElementById("chatSendBtn");
   const chatResetBtn = document.getElementById("chatResetBtn");
   const chatLiveBtn = document.getElementById("chatLiveBtn");
+  const chatAutoVoiceBtn = document.getElementById("chatAutoVoiceBtn");
 
   function saveChatBonus() {
     try {
@@ -1336,13 +1667,37 @@
     });
   }
 
-  function appendChatBubble(role, text, formatRich = false) {
+  function attachSpeakButton(bubble, rawText) {
+    const bar = document.createElement("div");
+    bar.className = "chat-tts-bar";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chat-speak-btn";
+    btn.textContent = "🔊 Dengarkan";
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("speaking")) {
+        stopSpeech();
+      } else {
+        speakText(rawText, { buttonEl: btn });
+      }
+    });
+
+    bar.appendChild(btn);
+    bubble.appendChild(bar);
+    return btn;
+  }
+
+  function appendChatBubble(role, text, formatRich = false, withSpeak = false) {
     const bubble = document.createElement("div");
     bubble.className = "chat-msg " + (role === "user" ? "user" : "bot");
     if (formatRich) {
       setFormattedMessage(bubble, text);
     } else {
       bubble.textContent = text;
+    }
+    if (withSpeak && role === "bot") {
+      attachSpeakButton(bubble, text);
     }
     chatBox.appendChild(bubble);
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -1426,11 +1781,12 @@
         appendChatBubble(
           item.role === "user" ? "user" : "bot",
           item.content,
+          item.role === "assistant",
           item.role === "assistant"
         );
       });
     } else {
-      appendChatBubble("bot", getGreetingText());
+      appendChatBubble("bot", getGreetingText(), false, true);
     }
     updateChatSendButton();
   }
@@ -1819,7 +2175,12 @@
       saveChatHistory();
 
       setFormattedMessage(botBubble, replyText);
+      const speakBtn = attachSpeakButton(botBubble, replyText);
       chatBox.scrollTop = chatBox.scrollHeight;
+
+      if (chatAutoVoice) {
+        speakText(replyText, { buttonEl: speakBtn });
+      }
     } catch (err) {
       if (usingBonus) {
         chatBonus = true;
@@ -1860,8 +2221,24 @@
     );
   });
 
+  chatAutoVoiceBtn.addEventListener("click", () => {
+    chatAutoVoice = !chatAutoVoice;
+    chatAutoVoiceBtn.classList.toggle("active", chatAutoVoice);
+    chatAutoVoiceBtn.setAttribute("aria-pressed", String(chatAutoVoice));
+    chatAutoVoiceBtn.textContent = chatAutoVoice ? "🗣️ Auto: ON" : "🗣️ Auto: OFF";
+    if (!chatAutoVoice) {
+      stopSpeech();
+    }
+    showToast(
+      chatAutoVoice
+        ? "🗣️ Suara otomatis aktif! BHEY akan langsung bicara saat membalas."
+        : "🔇 Suara otomatis dimatikan (masih bisa klik 🔊 Dengarkan manual)."
+    );
+  });
+
   chatResetBtn.addEventListener("click", () => {
     if (chatBusy) return;
+    stopSpeech();
     chatHistory = [];
     saveChatHistory();
     chatBox.replaceChildren();
@@ -1869,7 +2246,9 @@
       "bot",
       userProfile.name
         ? "Layar chat dibersihkan, " + userProfile.name + "! ✨ Tenang, aku tetap ingat namamu kok. Mau bahas apa sekarang?"
-        : "Obrolan sudah dibersihkan! ✨ Ada topik baru atau ide apa yang mau kita bahas?"
+        : "Obrolan sudah dibersihkan! ✨ Ada topik baru atau ide apa yang mau kita bahas?",
+      false,
+      true
     );
     showToast("🧹 Layar chat dibersihkan (Ingatan utama tetap aman!).");
   });
@@ -2284,6 +2663,59 @@
       gifGenerateBtn.disabled = false;
       gifGenerateBtn.textContent = "✨ Buat GIF Sekarang · 1 Energy";
     }
+  });
+
+  // =========================================================
+  // TAB 4: BHEY SUARA (TTS BEBAS 100% LOKAL)
+  // =========================================================
+  ttsText.addEventListener("input", () => {
+    ttsCharCount.textContent = ttsText.value.length + " / 2000";
+  });
+
+  document.querySelectorAll("#ttsSpeedChips .chip-button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ttsRate = Number(btn.dataset.rate) || 1.0;
+      document.querySelectorAll("#ttsSpeedChips .chip-button").forEach(b => {
+        b.classList.toggle("active", b === btn);
+      });
+    });
+  });
+
+  document.querySelectorAll("#ttsPitchChips .chip-button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ttsPitch = Number(btn.dataset.pitch) || 1.0;
+      document.querySelectorAll("#ttsPitchChips .chip-button").forEach(b => {
+        b.classList.toggle("active", b === btn);
+      });
+    });
+  });
+
+  ttsSpeakBtn.addEventListener("click", () => {
+    const val = ttsText.value.trim();
+    if (!val) {
+      showToast("📝 Ketik atau tempel teks dulu di kotak atas.");
+      ttsText.focus();
+      return;
+    }
+    speakText(val, {
+      rate: ttsRate,
+      pitch: ttsPitch,
+      voiceName: ttsVoiceSelect.value,
+      onStart: () => {
+        ttsStatus.textContent = "🔊 Sedang membacakan teks...";
+      },
+      onEnd: () => {
+        ttsStatus.textContent = "✅ Selesai dibacakan!";
+      },
+      onError: () => {
+        ttsStatus.textContent = "⚠️ Gagal memutar suara di browser ini.";
+      }
+    });
+  });
+
+  ttsStopBtn.addEventListener("click", () => {
+    stopSpeech();
+    ttsStatus.textContent = "⏹️ Suara dihentikan.";
   });
 
   renderGifThumbs();
