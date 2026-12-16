@@ -1054,13 +1054,15 @@
   }
 
   // =========================================================
-  // MESIN SUARA GRATIS (WEB SPEECH API - 0 SERVER)
+  // MESIN SUARA HYBRID (BROWSER LOKAL + TELEGRAM MP3 WORKER)
   // =========================================================
   let speechSessionId = 0;
   let activeSpeakButton = null;
   let availableVoices = [];
   let ttsRate = 1.0;
   let ttsPitch = 1.0;
+  let activeAudioUrl = null;
+  const sharedAudio = new Audio();
 
   const ttsText = document.getElementById("ttsText");
   const ttsCharCount = document.getElementById("ttsCharCount");
@@ -1068,6 +1070,10 @@
   const ttsSpeakBtn = document.getElementById("ttsSpeakBtn");
   const ttsStopBtn = document.getElementById("ttsStopBtn");
   const ttsStatus = document.getElementById("ttsStatus");
+
+  function isInsideTelegram() {
+    return Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+  }
 
   function hasSpeechSupport() {
     return typeof window !== "undefined" &&
@@ -1130,9 +1136,21 @@
     }
   }
 
+  function clearAudioResource() {
+    sharedAudio.onended = null;
+    sharedAudio.onerror = null;
+    try { sharedAudio.pause(); } catch (_) {}
+    sharedAudio.removeAttribute("src");
+    if (activeAudioUrl) {
+      URL.revokeObjectURL(activeAudioUrl);
+      activeAudioUrl = null;
+    }
+  }
+
   function stopSpeech() {
     speechSessionId += 1;
     resetActiveSpeakBtn();
+    clearAudioResource();
     if (hasSpeechSupport()) {
       try {
         window.speechSynthesis.cancel();
@@ -1142,7 +1160,14 @@
   }
 
   function loadSpeechVoices() {
-    if (!hasSpeechSupport()) return;
+    if (isInsideTelegram() || !hasSpeechSupport()) {
+      ttsVoiceSelect.replaceChildren();
+      const tgOpt = document.createElement("option");
+      tgOpt.value = "";
+      tgOpt.textContent = "🇮🇩 Suara Cloud BHEY (MP3 Telegram)";
+      ttsVoiceSelect.appendChild(tgOpt);
+      return;
+    }
     try {
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return;
@@ -1173,19 +1198,81 @@
     } catch (_) {}
   }
 
-  if (hasSpeechSupport()) {
+  if (hasSpeechSupport() && !isInsideTelegram()) {
     loadSpeechVoices();
     if ("onvoiceschanged" in window.speechSynthesis) {
       window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
     }
+  } else {
+    loadSpeechVoices();
+  }
+
+  async function speakViaWorkerTts(cleanedText, options, mySession) {
+    const chunks = splitSpeechChunks(cleanedText, 400);
+    if (options.buttonEl) {
+      activeSpeakButton = options.buttonEl;
+      activeSpeakButton.textContent = "⏳...";
+      activeSpeakButton.classList.add("speaking");
+    }
+    if (ttsStatus && !options.buttonEl) {
+      ttsStatus.textContent = "⏳ Menyiapkan suara MP3...";
+    }
+
+    try {
+      for (let i = 0; i < chunks.length; i++) {
+        if (mySession !== speechSessionId) return;
+
+        const res = await fetch(WORKER_API_BASE + "/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: chunks[i],
+            rate: options.rate || 1.0
+          })
+        });
+
+        if (mySession !== speechSessionId) return;
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || ("HTTP_" + res.status));
+        }
+
+        const blob = await res.blob();
+        if (mySession !== speechSessionId) return;
+
+        clearAudioResource();
+        activeAudioUrl = URL.createObjectURL(blob);
+        sharedAudio.src = activeAudioUrl;
+
+        if (i === 0) {
+          if (activeSpeakButton) activeSpeakButton.textContent = "⏹️ Stop";
+          if (typeof options.onStart === "function") options.onStart();
+        }
+
+        await new Promise((resolve, reject) => {
+          sharedAudio.onended = () => resolve();
+          sharedAudio.onerror = () => reject(new Error("AUDIO_PLAY_FAIL"));
+          sharedAudio.play().catch(reject);
+        });
+      }
+
+      if (mySession === speechSessionId) {
+        clearAudioResource();
+        resetActiveSpeakBtn();
+        if (typeof options.onEnd === "function") options.onEnd();
+      }
+    } catch (err) {
+      if (mySession === speechSessionId) {
+        clearAudioResource();
+        resetActiveSpeakBtn();
+        if (typeof options.onError === "function") options.onError();
+        showToast("⚠️ Suara gagal diputar (" + (err.message || "Error") + ").");
+      }
+    }
   }
 
   function speakText(rawText, options = {}) {
-    if (!hasSpeechSupport()) {
-      showToast("⚠️ Browser/WebView ini belum mendukung suara TTS. Coba buka lewat Chrome atau Edge.");
-      return;
-    }
-
     const cleaned = cleanTextForSpeech(rawText);
     if (!cleaned) {
       showToast("📝 Tidak ada teks yang bisa dibacakan.");
@@ -1194,6 +1281,13 @@
 
     stopSpeech();
     const mySession = speechSessionId;
+
+    // Di dalam Telegram Mini App atau browser tanpa SpeechSynthesis, otomatis pakai MP3 Worker!
+    if (isInsideTelegram() || !hasSpeechSupport()) {
+      speakViaWorkerTts(cleaned, options, mySession);
+      return;
+    }
+
     const chunks = splitSpeechChunks(cleaned, 160);
     const chosenVoiceName = options.voiceName !== undefined ? options.voiceName : ttsVoiceSelect.value;
     const chosenVoice = availableVoices.find(v => v.name === chosenVoiceName) ||
