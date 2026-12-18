@@ -2996,5 +2996,619 @@
 })();
 </script>
 <!-- === AKHIR BHEY SMART PROMO BANNER === -->
+<!-- === MULAI WIDGET MELAYANG BHEY 2048 (NYAMAN VS TRAGIS) === -->
+<style>
+  #f2048-fab {
+    position: fixed; right: 14px; bottom: 82px; width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #67e8f9, #0284c7 65%, #1e1b4b);
+    border: 2.5px solid #bae6fd; box-shadow: 0 8px 22px rgba(56, 189, 248, 0.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: grab; z-index: 9995; touch-action: none; user-select: none;
+    animation: f2048Pulse 2.3s infinite; font-family: system-ui, -apple-system, sans-serif;
+  }
+  #f2048-fab:active { cursor: grabbing; transform: scale(0.93); }
+  #f2048-fab .f2048-ico { font-size: 19px; line-height: 1; }
+  #f2048-fab .f2048-txt { font-size: 9px; font-weight: 900; color: #f8fafc; letter-spacing: 0.3px; margin-top: 1px; }
+  #f2048-fab .f2048-badge {
+    position: absolute; top: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%;
+    background: #f43f5e; color: #fff; font-size: 9.5px; font-weight: 900;
+    border: 2px solid #0f172a; display: grid; place-items: center;
+  }
+  @keyframes f2048Pulse {
+    0%, 100% { box-shadow: 0 8px 22px rgba(56,189,248,.5), 0 0 0 0 rgba(56,189,248,.55); }
+    50% { box-shadow: 0 8px 22px rgba(56,189,248,.6), 0 0 0 9px rgba(56,189,248,0); }
+  }
+
+  .f2048-hidden { display: none !important; }
+
+  #f2048-overlay {
+    position: fixed; inset: 0; background: rgba(5, 8, 18, 0.84); backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; z-index: 9998; padding: 10px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  #f2048-win {
+    --p-bg1: #1a1838; --p-bg2: #0f1021; --p-panel: #22203e; --p-board: #2d2a52; --p-accent: #38bdf8;
+    width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto;
+    background: radial-gradient(circle at top, var(--p-bg1), var(--p-bg2) 75%);
+    border: 1.5px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 12px;
+    color: #f8fafc; box-shadow: 0 22px 50px rgba(0,0,0,0.75); user-select: none;
+    display: flex; flex-direction: column; gap: 8px; animation: f2048Pop 0.18s ease-out;
+  }
+  #f2048-win.tragis { --p-bg1: #320918; --p-bg2: #0d060a; --p-panel: #29101a; --p-board: #3b1322; --p-accent: #fb7185; }
+  #f2048-win * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  @keyframes f2048Pop { from { opacity: 0; transform: scale(0.9) translateY(12px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .f2048-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .f2048-title { font-size: 18px; font-weight: 900; line-height: 1.1; }
+  .f2048-sub { font-size: 10px; color: rgba(248,250,252,0.72); }
+  .f2048-scores { display: flex; align-items: center; gap: 5px; }
+  .f2048-sbox { background: var(--p-panel); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 4px 8px; min-width: 54px; text-align: center; }
+  .f2048-slbl { font-size: 8px; text-transform: uppercase; color: rgba(248,250,252,0.7); }
+  .f2048-sval { font-size: 13.5px; font-weight: 800; }
+  .f2048-close {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid #ef4444;
+    background: rgba(239,68,68,0.22); color: #fca5a5; font-weight: 900; font-size: 13px; cursor: pointer;
+  }
+
+  .f2048-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 12px; }
+  .f2048-zbtn { border: none; border-radius: 9px; padding: 7px 5px; font-size: 11.5px; font-weight: 800; cursor: pointer; background: transparent; color: rgba(248,250,252,0.7); }
+  .f2048-zbtn.active.nyaman { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; }
+  .f2048-zbtn.active.tragis { background: linear-gradient(135deg, #e11d48, #9333ea); color: #fff; }
+
+  .f2048-ctrls { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+  .f2048-btngrp { display: flex; gap: 5px; }
+  .f2048-btn { border: none; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 11.5px; padding: 7px 9px; color: #fff; }
+  .f2048-btn:active { transform: scale(0.95); }
+  .f2048-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .f2048-btn.main { background: linear-gradient(135deg, var(--p-accent), #818cf8); color: #090d16; }
+  .f2048-btn.sub { background: var(--p-panel); border: 1px solid rgba(255,255,255,0.14); }
+  .f2048-btn.hammer { background: linear-gradient(135deg, #f59e0b, #eab308); color: #090d16; }
+  .f2048-btn.hammer.armed { animation: f2048Warn 0.6s infinite; box-shadow: 0 0 12px #fbbf24; }
+  .f2048-btn.save { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; width: 100%; max-width: 235px; padding: 9px; }
+
+  .f2048-thud { display: flex; align-items: center; gap: 7px; }
+  .f2048-ttrack { flex: 1; height: 7px; background: rgba(0,0,0,0.45); border-radius: 99px; overflow: hidden; }
+  .f2048-tfill { height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #facc15); transition: width 0.1s linear; }
+  .f2048-tfill.crit { background: linear-gradient(90deg, #ef4444, #f43f5e); animation: f2048Warn 0.45s infinite; }
+  @keyframes f2048Warn { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .f2048-status { font-size: 10.5px; color: rgba(248,250,252,0.75); display: flex; justify-content: space-between; align-items: center; }
+
+  .f2048-board {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--p-board);
+    border-radius: 16px; padding: 9px; border: 1.5px solid rgba(255,255,255,0.14); touch-action: none;
+  }
+  .f2048-board.shake { animation: f2048Shake 0.3s both; }
+  @keyframes f2048Shake { 10%,90%{transform:translate(-3px,1px)} 20%,80%{transform:translate(4px,-2px)} 30%,50%,70%{transform:translate(-4px,2px)} 40%,60%{transform:translate(3px,-1px)} }
+  .f2048-board.hammer-mode { outline: 2px dashed #fbbf24; cursor: crosshair; }
+
+  .f2048-gbg { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(4,1fr); grid-template-rows: repeat(4,1fr); gap: 8px; }
+  .f2048-cbg { background: rgba(255,255,255,0.07); border-radius: 10px; }
+  .f2048-tlayer { position: absolute; inset: 9px; }
+  .f2048-tile { position: absolute; width: calc((100% - 24px) / 4); height: calc((100% - 24px) / 4); transition: transform 115ms ease-out; pointer-events: none; }
+  .f2048-tinner { width: 100%; height: 100%; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; position: relative; box-shadow: 0 5px 12px rgba(0,0,0,0.28); }
+  .f2048-tinner.pop { animation: f2048TilePop 150ms ease-out; }
+  .f2048-tinner.merge { animation: f2048TileMerge 180ms ease-out; }
+  @keyframes f2048TilePop { 0%{transform:scale(0.35);opacity:0.3} 100%{transform:scale(1);opacity:1} }
+  @keyframes f2048TileMerge { 0%{transform:scale(1)} 50%{transform:scale(1.16)} 100%{transform:scale(1)} }
+
+  .f2048-badge { position: absolute; top: 2px; right: 3px; font-size: 9.5px; font-weight: 900; background: rgba(0,0,0,0.7); color: #fef08a; padding: 1px 4px; border-radius: 5px; line-height: 1.1; }
+  .f2048-tinner.ice { outline: 2.5px solid #67e8f9; filter: saturate(0.75); }
+  .f2048-tinner.bomb { outline: 2.5px solid #ef4444; animation: f2048Warn 0.6s infinite; }
+  .f2048-tinner.stone { background: repeating-linear-gradient(45deg,#475569,#475569 6px,#334155 6px,#334155 12px); color: #e2e8f0; font-size: 20px; }
+
+  .f2048-v2{background:#e2e8f0;color:#0f172a;font-size:24px} .f2048-v4{background:#bae6fd;color:#0f172a;font-size:24px}
+  .f2048-v8{background:#7dd3fc;color:#082f49;font-size:24px} .f2048-v16{background:#38bdf8;color:#082f49;font-size:22px}
+  .f2048-v32{background:#a78bfa;color:#fff;font-size:22px} .f2048-v64{background:#c084fc;color:#fff;font-size:22px}
+  .f2048-v128{background:#f472b6;color:#fff;font-size:19px} .f2048-v256{background:#fb7185;color:#fff;font-size:19px}
+  .f2048-v512{background:#fb923c;color:#fff;font-size:19px} .f2048-v1024{background:#facc15;color:#1e1b4b;font-size:16px}
+  .f2048-v2048{background:linear-gradient(135deg,#fde047,#34d399);color:#090d16;font-size:16px}
+  .f2048-vhigh{background:linear-gradient(135deg,#38bdf8,#f472b6);color:#fff;font-size:15px}
+
+  .f2048-bov {
+    position: absolute; inset: 0; border-radius: 16px; background: rgba(12, 11, 24, 0.88); backdrop-filter: blur(5px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; z-index: 10; gap: 8px;
+  }
+  .f2048-bov h3 { font-size: 21px; color: #fbbf24; margin: 0; }
+  .f2048-bov p { font-size: 12px; color: rgba(248,250,252,0.75); margin: 0; }
+  .f2048-float { position: fixed; pointer-events: none; z-index: 10000; font-weight: 900; font-size: 13px; text-shadow: 0 2px 5px #000; transform: translate(-50%,-50%); animation: f2048Fup 0.9s ease-out forwards; }
+  @keyframes f2048Fup { 0%{opacity:1;transform:translate(-50%,-30%) scale(0.85)} 100%{opacity:0;transform:translate(-50%,-170%) scale(1.1)} }
+</style>
+
+<div id="f2048-fab" title="Geser bebas atau Tap main 2048!">
+  <div class="f2048-badge">2</div>
+  <div class="f2048-ico">🎈</div>
+  <div class="f2048-txt">2048</div>
+</div>
+
+<div id="f2048-overlay" class="f2048-hidden">
+  <div id="f2048-win">
+    <div class="f2048-head">
+      <div>
+        <div class="f2048-title" id="f2048-title">2048 NYAMAN</div>
+        <div class="f2048-sub" id="f2048-sub">Santai sambil nunggu AI</div>
+      </div>
+      <div class="f2048-scores">
+        <div class="f2048-sbox"><div class="f2048-slbl">Skor</div><div class="f2048-sval" id="f2048-score">0</div></div>
+        <div class="f2048-sbox"><div class="f2048-slbl">Rekor</div><div class="f2048-sval" id="f2048-best" style="color:#fbbf24">0</div></div>
+        <button type="button" class="f2048-close" id="f2048-close" title="Tutup & Pause">✖</button>
+      </div>
+    </div>
+
+    <div class="f2048-tabs">
+      <button type="button" class="f2048-zbtn nyaman active" id="f2048-tab-nyaman">🌿 Zona Nyaman</button>
+      <button type="button" class="f2048-zbtn tragis" id="f2048-tab-tragis">💀 Zona Tragis</button>
+    </div>
+
+    <div class="f2048-ctrls">
+      <div class="f2048-btngrp">
+        <button type="button" class="f2048-btn main" id="f2048-new">↻ Baru</button>
+        <button type="button" class="f2048-btn sub" id="f2048-undo">↩ Undo (1)</button>
+        <button type="button" class="f2048-btn hammer" id="f2048-hammer">🔨 Palu (Iklan)</button>
+      </div>
+      <button type="button" class="f2048-btn sub" id="f2048-sound">🔊</button>
+    </div>
+
+    <div class="f2048-thud f2048-hidden" id="f2048-thud">
+      <span style="font-size:10px;font-weight:800;color:#fda4af" id="f2048-tlabel">⏰ 10s</span>
+      <div class="f2048-ttrack"><div class="f2048-tfill" id="f2048-tfill"></div></div>
+    </div>
+
+    <div class="f2048-status">
+      <span id="f2048-status">Swipe 4 arah / Tombol Panah</span>
+      <span style="color:#fbbf24;font-weight:800" id="f2048-ztag">CHILL</span>
+    </div>
+
+    <div class="f2048-board" id="f2048-board">
+      <div class="f2048-gbg" id="f2048-gbg"></div>
+      <div class="f2048-tlayer" id="f2048-tlayer"></div>
+      <div class="f2048-bov f2048-hidden" id="f2048-bov">
+        <h3 id="f2048-ov-title">Selesai!</h3>
+        <p id="f2048-ov-desc">Tidak ada langkah lagi.</p>
+        <button type="button" class="f2048-btn main f2048-hidden" id="f2048-keep" style="width:100%;max-width:235px;padding:9px">▶ Lanjut Kejar Rekor</button>
+        <button type="button" class="f2048-btn save" id="f2048-rescue">💣 Hancurkan 4 Ubin Kecil (Iklan)</button>
+        <button type="button" class="f2048-btn sub" id="f2048-restart" style="width:100%;max-width:235px;padding:9px">↻ Main Dari Awal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SIZE = 4;
+  const fab = document.getElementById("f2048-fab"), overlay = document.getElementById("f2048-overlay"), winEl = document.getElementById("f2048-win");
+  const gbg = document.getElementById("f2048-gbg"), tlayer = document.getElementById("f2048-tlayer"), boardEl = document.getElementById("f2048-board");
+  const scoreEl = document.getElementById("f2048-score"), bestEl = document.getElementById("f2048-best");
+  const undoBtn = document.getElementById("f2048-undo"), hammerBtn = document.getElementById("f2048-hammer"), soundBtn = document.getElementById("f2048-sound");
+  const bov = document.getElementById("f2048-bov"), ovTitle = document.getElementById("f2048-ov-title"), ovDesc = document.getElementById("f2048-ov-desc");
+  const keepBtn = document.getElementById("f2048-keep"), rescueBtn = document.getElementById("f2048-rescue");
+  const thud = document.getElementById("f2048-thud"), tFill = document.getElementById("f2048-tfill"), tLabel = document.getElementById("f2048-tlabel");
+  const statusEl = document.getElementById("f2048-status"), ztag = document.getElementById("f2048-ztag");
+
+  for (let i = 0; i < 16; i++) { const c = document.createElement("div"); c.className = "f2048-cbg"; gbg.appendChild(c); }
+
+  let popupOpen = false, curZone = "nyaman", nextId = 1, hammerMode = false, adBusy = false;
+  const domMap = new Map();
+
+  // --- DRAGGABLE FAB ---
+  let drag = false, sx = 0, sy = 0, ox = 0, oy = 0, dist = 0;
+  fab.addEventListener("pointerdown", (e) => {
+    drag = true; dist = 0; sx = e.clientX; sy = e.clientY;
+    const r = fab.getBoundingClientRect(); ox = r.left; oy = r.top;
+    try { fab.setPointerCapture(e.pointerId); } catch {}
+  });
+  fab.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; dist = Math.hypot(dx, dy);
+    if (dist > 4) {
+      fab.style.left = Math.max(8, Math.min(window.innerWidth - 64, ox + dx)) + "px";
+      fab.style.top = Math.max(8, Math.min(window.innerHeight - 64, oy + dy)) + "px";
+      fab.style.right = "auto"; fab.style.bottom = "auto";
+    }
+  });
+  fab.addEventListener("pointerup", (e) => {
+    if (!drag) return; drag = false;
+    try { fab.releasePointerCapture(e.pointerId); } catch {}
+    if (dist < 8) open2048();
+  });
+
+  // --- AUDIO ENGINE ---
+  const Aud = (() => {
+    let ctx = null, enabled = localStorage.getItem("bhey2048Sound") !== "off", step = 0, timer = null;
+    const NYAMAN_M = [523,0,659,587, 523,0,440,392, 440,523,659,0, 587,523,440,0];
+    const TRAGIS_M = [330,392,494,392, 330,440,523,440, 293,349,440,349, 261,330,392,494];
+    function unlock() {
+      if (!enabled) return null;
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      sched(); return ctx;
+    }
+    function tone(f, dur, type = "sine", vol = 0.08, slide = 0, delay = 0) {
+      if (!enabled || !popupOpen || document.hidden) return;
+      const c = unlock(); if (!c) return;
+      const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + dur);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function sched() {
+      if (timer) return;
+      const tick = () => {
+        const z = zones[curZone];
+        if (enabled && popupOpen && ctx && ctx.state === "running" && !document.hidden && !z.over && !adBusy) {
+          step = (step + 1) % 16;
+          const mel = curZone === "tragis" ? TRAGIS_M : NYAMAN_M;
+          if (curZone === "tragis" && step % 4 === 0) tone(95, 0.09, "triangle", 0.075, -50);
+          if (mel[step]) tone(mel[step], curZone === "tragis" ? 0.11 : 0.22, curZone === "tragis" ? "square" : "sine", curZone === "tragis" ? 0.03 : 0.034);
+        }
+        const ms = curZone === "tragis" ? (z.maxTile >= 128 ? 130 : 160) : 250;
+        timer = setTimeout(tick, ms);
+      };
+      timer = setTimeout(tick, 200);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (enabled && popupOpen) ctx.resume().catch(() => {});
+    });
+    function sync() { soundBtn.textContent = enabled ? "🔊" : "🔇"; }
+    sync();
+    return {
+      unlock,
+      toggle: () => { enabled = !enabled; localStorage.setItem("bhey2048Sound", enabled ? "on" : "off"); sync(); if (enabled) tone(523, 0.07); },
+      slide: () => tone(210, 0.06, "sine", 0.05, -55),
+      merge: (v) => tone(260 + Math.max(1, Math.log2(v)) * 46, 0.14, v >= 128 ? "triangle" : "sine", 0.12, 95),
+      usil: () => [600, 480, 650, 390].forEach((f, i) => tone(f, 0.08, "sawtooth", 0.075, -80, i * 0.055)),
+      hammer: () => { tone(160, 0.14, "sawtooth", 0.13, -90); tone(420, 0.08, "square", 0.07, -200, 0.04); },
+      win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, "triangle", 0.11, 0, i * 0.09)),
+      over: () => [349, 311, 261, 196].forEach((f, i) => tone(f, 0.18, "sawtooth", 0.08, 0, i * 0.11))
+    };
+  })();
+  soundBtn.addEventListener("click", Aud.toggle);
+
+  // --- MONETAG ZONE 12468392 ---
+  function runAd(cb) {
+    Aud.unlock(); adBusy = true;
+    const done = () => { adBusy = false; cb(); };
+    if (typeof window.show_12468392 === "function") {
+      try { Promise.resolve(window.show_12468392()).then(done).catch(done); return; } catch {}
+    }
+    setTimeout(done, 650);
+  }
+
+  // --- 2 ZONA ---
+  function makeZ(name) {
+    return {
+      name, tiles: [], score: 0, best: Number(localStorage.getItem("bhey2048Best_" + name) || 0),
+      history: [], freeUndos: name === "nyaman" ? 1 : 0,
+      won: false, keep: false, over: false, overTitle: "", overDesc: "",
+      moves: 0, maxTile: 2, turnMax: 10, turnLeft: 10
+    };
+  }
+  const zones = { nyaman: makeZ("nyaman"), tragis: makeZ("tragis") };
+
+  function spawnFloat(text, targetEl, color = "#fbbf24") {
+    const r = (targetEl || boardEl).getBoundingClientRect();
+    const d = document.createElement("div"); d.className = "f2048-float"; d.textContent = text; d.style.color = color;
+    d.style.left = `${r.left + r.width / 2}px`; d.style.top = `${r.top + r.height / 2}px`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 920);
+  }
+  function shake() { boardEl.classList.remove("shake"); void boardEl.offsetWidth; boardEl.classList.add("shake"); }
+  function cloneT(arr) { return arr.map((t) => ({ ...t, isNew: false, isMerged: false })); }
+  function getEmpty(z) {
+    const occ = new Set(z.tiles.map((t) => `${t.r},${t.c}`)); const e = [];
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (!occ.has(`${r},${c}`)) e.push({ r, c });
+    return e;
+  }
+  function spawnTile(z, stone = false) {
+    const empty = getEmpty(z); if (!empty.length) return null;
+    const spot = empty[Math.floor(Math.random() * empty.length)];
+    if (stone) { const st = { id: nextId++, val: -1, r: spot.r, c: spot.c, stone: 4, ice: 0, bomb: 0, isNew: true, isMerged: false }; z.tiles.push(st); return st; }
+    const val = Math.random() < 0.88 ? 2 : 4;
+    const isBomb = curZone === "tragis" && z.maxTile >= 32 && Math.random() < 0.16;
+    const t = { id: nextId++, val, r: spot.r, c: spot.c, stone: 0, ice: 0, bomb: isBomb ? 6 : 0, isNew: true, isMerged: false };
+    z.tiles.push(t); return t;
+  }
+
+  function tileXY(r, c) {
+    const rect = tlayer.getBoundingClientRect(), gap = 8;
+    const w = (rect.width - gap * 3) / 4, h = (rect.height - gap * 3) / 4;
+    return { x: c * (w + gap), y: r * (h + gap) };
+  }
+
+  function renderTiles(mergedOut = [], resetDom = false) {
+    if (!popupOpen) return;
+    const z = zones[curZone];
+    if (resetDom) { tlayer.innerHTML = ""; domMap.clear(); }
+
+    mergedOut.forEach((m) => {
+      const el = domMap.get(m.id);
+      if (el) {
+        domMap.delete(m.id);
+        const { x, y } = tileXY(m.r, m.c);
+        el.style.zIndex = "1"; el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        setTimeout(() => el.remove(), 120);
+      }
+    });
+
+    const activeIds = new Set(z.tiles.map((t) => t.id));
+    for (const [id, el] of domMap.entries()) if (!activeIds.has(id)) { el.remove(); domMap.delete(id); }
+
+    for (const t of z.tiles) {
+      let el = domMap.get(t.id), inner;
+      const { x, y } = tileXY(t.r, t.c);
+      if (!el) {
+        el = document.createElement("div"); el.className = "f2048-tile";
+        inner = document.createElement("div"); el.appendChild(inner);
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        tlayer.appendChild(el); domMap.set(t.id, el);
+      } else {
+        inner = el.firstChild;
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+      el.style.zIndex = t.isMerged ? "3" : "2";
+      const clsVal = t.val === -1 ? "stone" : (t.val <= 2048 ? `f2048-v${t.val}` : "f2048-vhigh");
+      inner.className = `f2048-tinner ${clsVal}${t.ice > 0 ? " ice" : ""}${t.bomb > 0 ? " bomb" : ""}${t.isNew ? " pop" : ""}${t.isMerged ? " merge" : ""}`;
+      inner.textContent = t.val === -1 ? "🪨" : t.val;
+      if (t.bomb > 0) inner.insertAdjacentHTML("beforeend", `<span class="f2048-badge">💣${t.bomb}</span>`);
+      else if (t.ice > 0) inner.insertAdjacentHTML("beforeend", `<span class="f2048-badge">❄️${t.ice}</span>`);
+      else if (t.stone > 0) inner.insertAdjacentHTML("beforeend", `<span class="f2048-badge">${t.stone}</span>`);
+      t.isNew = false; t.isMerged = false;
+    }
+  }
+
+  function syncHUD() {
+    const z = zones[curZone];
+    winEl.classList.toggle("tragis", curZone === "tragis");
+    document.getElementById("f2048-tab-nyaman").classList.toggle("active", curZone === "nyaman");
+    document.getElementById("f2048-tab-tragis").classList.toggle("active", curZone === "tragis");
+    document.getElementById("f2048-title").textContent = curZone === "tragis" ? "2048 TRAGIS 💀" : "2048 NYAMAN";
+    document.getElementById("f2048-sub").textContent = curZone === "tragis" ? "Timer ngebut, Bom & Si Usil!" : "Santai sambil nunggu AI";
+    ztag.textContent = curZone === "tragis" ? "CHAOS MODE" : "CHILL";
+    thud.classList.toggle("f2048-hidden", curZone !== "tragis");
+
+    scoreEl.textContent = z.score; bestEl.textContent = z.best;
+    undoBtn.disabled = z.history.length === 0;
+    undoBtn.textContent = z.freeUndos > 0 ? `↩ Undo (${z.freeUndos})` : "↩ Undo (Iklan)";
+    hammerBtn.classList.toggle("armed", hammerMode);
+    hammerBtn.textContent = hammerMode ? "🎯 Tap Ubin!" : "🔨 Palu (Iklan)";
+    boardEl.classList.toggle("hammer-mode", hammerMode);
+
+    if (z.over) {
+      ovTitle.textContent = z.overTitle; ovDesc.textContent = z.overDesc;
+      const isWinPopup = z.won && !z.keep;
+      keepBtn.classList.toggle("f2048-hidden", !isWinPopup);
+      rescueBtn.classList.toggle("f2048-hidden", isWinPopup);
+      bov.classList.remove("f2048-hidden");
+    } else {
+      bov.classList.add("f2048-hidden");
+    }
+    renderTimer();
+  }
+
+  function switchZone(target) {
+    Aud.unlock(); hammerMode = false; curZone = target;
+    statusEl.textContent = target === "tragis" ? "💀 Awas timer, bom & Si Usil!" : "🌿 Mode santai. Gabung sampai 2048!";
+    if (zones[curZone].tiles.length === 0) startZone(curZone);
+    else { renderTiles([], true); syncHUD(); }
+  }
+
+  function startZone(name = curZone) {
+    const z = zones[name];
+    z.tiles = []; z.score = 0; z.history = []; z.freeUndos = name === "nyaman" ? 1 : 0;
+    z.won = false; z.keep = false; z.over = false; z.moves = 0; z.maxTile = 2;
+    z.turnMax = 10; z.turnLeft = 10; hammerMode = false;
+    spawnTile(z); spawnTile(z);
+    if (name === curZone) {
+      statusEl.textContent = name === "tragis" ? "💀 Awas timer, bom & Si Usil!" : "🌿 Mode santai. Gabung sampai 2048!";
+      renderTiles([], true); syncHUD();
+    }
+  }
+
+  function open2048() {
+    Aud.unlock(); popupOpen = true;
+    fab.classList.add("f2048-hidden"); overlay.classList.remove("f2048-hidden");
+    if (zones[curZone].tiles.length === 0) startZone(curZone);
+    syncHUD();
+    requestAnimationFrame(() => renderTiles([], true));
+  }
+
+  function close2048() {
+    popupOpen = false; hammerMode = false;
+    overlay.classList.add("f2048-hidden"); fab.classList.remove("f2048-hidden");
+  }
+
+  function hasMoves(z) {
+    const map = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    z.tiles.forEach((t) => map[t.r][t.c] = t);
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+      const t = map[r][c]; if (!t || t.val === -1 || t.ice > 0) continue;
+      for (const [dr, dc] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+        const nb = map[nr][nc];
+        if (!nb || (nb.val === t.val && nb.ice === 0)) return true;
+      }
+    }
+    return false;
+  }
+
+  function runUsil(z) {
+    if (curZone !== "tragis" || z.moves < 4 || z.moves % 5 !== 0) return;
+    const targets = z.tiles.filter((t) => t.val >= 8 && t.ice === 0);
+    if (!targets.length) return;
+    const pick = targets[Math.floor(Math.random() * targets.length)];
+    const el = domMap.get(pick.id);
+    if (Math.random() < 0.55 && pick.val >= 16) {
+      pick.val /= 2; Aud.usil(); shake();
+      spawnFloat(`😈 DISUNAT → ${pick.val}!`, el, "#fb7185");
+      statusEl.textContent = `😈 Si Usil nyunat angka jadi ${pick.val}!`;
+    } else {
+      pick.ice = 3; Aud.usil(); shake();
+      spawnFloat("❄️ BEKU 3x!", el, "#67e8f9");
+      statusEl.textContent = "😈 Si Usil ngebekuin ubinmu 3 giliran!";
+    }
+  }
+
+  function move(dir) {
+    if (!popupOpen) return;
+    const z = zones[curZone];
+    if (z.over || adBusy || hammerMode) return;
+    Aud.unlock();
+
+    const snap = { tiles: cloneT(z.tiles), score: z.score, won: z.won, keep: z.keep };
+    const dr = dir === "up" ? -1 : dir === "down" ? 1 : 0;
+    const dc = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+    const rIter = dir === "down" ? [3,2,1,0] : [0,1,2,3];
+    const cIter = dir === "right" ? [3,2,1,0] : [0,1,2,3];
+
+    const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    z.tiles.forEach((t) => grid[t.r][t.c] = t);
+
+    const mergedIds = new Set(), mergedOut = [];
+    let moved = false, gained = 0, maxM = 0, defused = 0;
+
+    for (const r of rIter) for (const c of cIter) {
+      const tile = grid[r][c];
+      if (!tile || tile.val === -1 || tile.ice > 0) continue;
+      let cr = r, cc = c;
+      while (true) {
+        const nr = cr + dr, nc = cc + dc;
+        if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) break;
+        const occ = grid[nr][nc];
+        if (!occ) { grid[cr][cc] = null; grid[nr][nc] = tile; cr = nr; cc = nc; moved = true; }
+        else if (occ.val === tile.val && occ.val > 0 && occ.ice === 0 && !mergedIds.has(occ.id)) {
+          grid[cr][cc] = null; occ.val *= 2; occ.isMerged = true; mergedIds.add(occ.id);
+          if (occ.bomb > 0 || tile.bomb > 0) { occ.bomb = 0; defused++; }
+          gained += occ.val; maxM = Math.max(maxM, occ.val);
+          mergedOut.push({ id: tile.id, r: nr, c: nc });
+          z.tiles = z.tiles.filter((x) => x.id !== tile.id);
+          moved = true; break;
+        } else break;
+      }
+      tile.r = cr; tile.c = cc;
+    }
+    if (!moved) return;
+
+    z.history.push(snap); if (z.history.length > 15) z.history.shift();
+    z.moves++;
+    if (defused > 0) { gained += defused * 100; spawnFloat(`💣 JINAK +${defused * 100}!`, boardEl, "#4ade80"); }
+    z.score += gained;
+    if (z.score > z.best) { z.best = z.score; localStorage.setItem("bhey2048Best_" + curZone, String(z.best)); }
+
+    let exploded = false;
+    for (let i = z.tiles.length - 1; i >= 0; i--) {
+      const t = z.tiles[i];
+      if (t.ice > 0) t.ice--;
+      if (t.stone > 0) { t.stone--; if (t.stone <= 0) z.tiles.splice(i, 1); }
+      if (t.bomb > 0) { t.bomb--; if (t.bomb <= 0) exploded = true; }
+    }
+
+    z.maxTile = Math.max(2, ...z.tiles.map((t) => t.val));
+    if (curZone === "tragis") {
+      z.turnMax = z.maxTile >= 512 ? 6 : z.maxTile >= 128 ? 7.5 : z.maxTile >= 32 ? 9 : 10;
+      z.turnLeft = z.turnMax;
+    }
+
+    spawnTile(z, false);
+    if (curZone === "tragis" && !exploded) runUsil(z);
+    renderTiles(mergedOut, false);
+    if (maxM > 0) Aud.merge(maxM); else Aud.slide();
+
+    if (exploded) { z.over = true; z.overTitle = "💣 BOM MELEDAK!"; z.overDesc = `Skor Zona Tragis: ${z.score}`; Aud.over(); shake(); syncHUD(); return; }
+    if (maxM >= 2048 && !z.won && !z.keep) { z.won = true; z.over = true; z.overTitle = "2048 TERCAPAI! 🎉"; z.overDesc = `Skor ${z.score} di Zona ${curZone.toUpperCase()}!`; Aud.win(); syncHUD(); return; }
+    if (!hasMoves(z)) { z.over = true; z.overTitle = "Papan Terkunci!"; z.overDesc = `Skor akhir kamu: ${z.score}`; Aud.over(); }
+    syncHUD();
+  }
+
+  function applyUndo() {
+    const z = zones[curZone]; if (!z.history.length) return;
+    const p = z.history.pop();
+    z.tiles = p.tiles; z.score = p.score; z.won = p.won; z.keep = p.keep; z.over = false; z.turnLeft = z.turnMax;
+    renderTiles([], true); syncHUD();
+  }
+
+  document.getElementById("f2048-close").addEventListener("click", close2048);
+  document.getElementById("f2048-tab-nyaman").addEventListener("click", () => switchZone("nyaman"));
+  document.getElementById("f2048-tab-tragis").addEventListener("click", () => switchZone("tragis"));
+  document.getElementById("f2048-new").addEventListener("click", () => { Aud.unlock(); startZone(curZone); });
+  document.getElementById("f2048-restart").addEventListener("click", () => { Aud.unlock(); startZone(curZone); });
+  keepBtn.addEventListener("click", () => { const z = zones[curZone]; z.keep = true; z.over = false; syncHUD(); });
+
+  undoBtn.addEventListener("click", () => {
+    const z = zones[curZone]; if (!z.history.length) return;
+    Aud.unlock();
+    if (z.freeUndos > 0) { z.freeUndos--; applyUndo(); } else runAd(() => applyUndo());
+  });
+
+  hammerBtn.addEventListener("click", () => {
+    const z = zones[curZone]; if (z.over || z.tiles.length <= 1) return;
+    if (hammerMode) { hammerMode = false; syncHUD(); return; }
+    runAd(() => { hammerMode = true; syncHUD(); statusEl.textContent = "🔨 Tap 1 ubin/batu/bom untuk dihancurkan!"; });
+  });
+
+  rescueBtn.addEventListener("click", () => {
+    runAd(() => {
+      const z = zones[curZone];
+      const del = new Set([...z.tiles].sort((a, b) => a.val - b.val).slice(0, 4).map((t) => t.id));
+      z.tiles = z.tiles.filter((t) => !del.has(t.id));
+      z.tiles.forEach((t) => { if (t.bomb > 0) t.bomb = 5; t.ice = 0; });
+      z.over = false; z.turnLeft = z.turnMax;
+      Aud.hammer(); shake(); renderTiles([], false); syncHUD();
+      spawnFloat("💣 4 UBIN HANCUR!", boardEl, "#4ade80");
+    });
+  });
+
+  function renderTimer() {
+    if (curZone !== "tragis") return;
+    const z = zones.tragis, pct = Math.max(0, (z.turnLeft / z.turnMax) * 100);
+    tFill.style.width = pct + "%"; tFill.className = "f2048-tfill" + (pct < 28 ? " crit" : "");
+    tLabel.textContent = `⏰ ${Math.ceil(z.turnLeft)}s`;
+  }
+  setInterval(() => {
+    if (!popupOpen || curZone !== "tragis" || adBusy || document.hidden || hammerMode) return;
+    const z = zones.tragis; if (z.over) return;
+    z.turnLeft = Math.max(0, z.turnLeft - 0.1);
+    renderTimer();
+    if (z.turnLeft <= 0) {
+      z.turnLeft = z.turnMax;
+      const st = spawnTile(z, true);
+      Aud.usil(); shake(); renderTiles([], false);
+      if (st) spawnFloat("🪨 BATU TELAT!", domMap.get(st.id), "#f43f5e");
+      statusEl.textContent = "⏰ Telat geser! Muncul 🪨 Batu penghalang!";
+      if (!hasMoves(z)) { z.over = true; z.overTitle = "Papan Penuh!"; z.overDesc = `Skor akhir: ${z.score}`; Aud.over(); }
+      syncHUD();
+    }
+  }, 100);
+
+  window.addEventListener("keydown", (e) => {
+    if (!popupOpen) return;
+    const m = { ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down", ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right" };
+    if (m[e.key]) { e.preventDefault(); move(m[e.key]); }
+  });
+  window.addEventListener("resize", () => { if (popupOpen) renderTiles([], false); });
+
+  let bx = 0, by = 0;
+  boardEl.addEventListener("pointerdown", (e) => { bx = e.clientX; by = e.clientY; Aud.unlock(); });
+  boardEl.addEventListener("pointerup", (e) => {
+    const dx = e.clientX - bx, dy = e.clientY - by;
+    if (hammerMode && Math.hypot(dx, dy) < 15) {
+      const rect = tlayer.getBoundingClientRect();
+      const c = Math.floor(((e.clientX - rect.left) / rect.width) * SIZE);
+      const r = Math.floor(((e.clientY - rect.top) / rect.height) * SIZE);
+      const z = zones[curZone], hitIdx = z.tiles.findIndex((t) => t.r === r && t.c === c);
+      if (hitIdx >= 0 && z.tiles.length > 1) {
+        spawnFloat("💥 HANCUR!", domMap.get(z.tiles[hitIdx].id), "#fbbf24");
+        z.tiles.splice(hitIdx, 1); hammerMode = false;
+        Aud.hammer(); shake(); renderTiles([], false); syncHUD();
+        statusEl.textContent = "🔨 Ubin berhasil dihancurkan!";
+      }
+      return;
+    }
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+  });
+})();
+</script>
+<!-- === AKHIR WIDGET MELAYANG BHEY 2048 === -->
+  
 </body>
 </html>
