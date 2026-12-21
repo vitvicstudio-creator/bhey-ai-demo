@@ -2214,6 +2214,14 @@
       return;
     }
 
+    if (userText === "/vip bheyvip2027") {
+       chatInput.value = "";
+       energy += 100;
+       renderEnergy();
+       showToast("👑 Mode VIP Panglima: +100 Energy (Bebas Iklan)!");
+       return;
+     }
+
     const usingBonus = chatBonus;
     if (!usingBonus && energy < CHAT_COST) {
       showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
