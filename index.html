@@ -951,6 +951,11 @@
       </button>
     </div>
 
+    <button class="download" id="ttsDownloadBtn" type="button" style="width:100%; margin-top:10px;">
+      📥 Download Suara (.mp3)
+    </button>
+    <div id="ttsAudioBox" style="margin-top:12px;"></div>
+
     <p class="status" id="ttsStatus" style="margin-top: 12px; text-align: center;"></p>
 
     <p class="small">
@@ -2822,6 +2827,64 @@
   ttsStopBtn.addEventListener("click", () => {
     stopSpeech();
     ttsStatus.textContent = "⏹️ Suara dihentikan.";
+  });
+
+  const ttsDownloadBtn = document.getElementById("ttsDownloadBtn");
+  const ttsAudioBox = document.getElementById("ttsAudioBox");
+  let lastTtsDownloadUrl = null;
+
+  ttsDownloadBtn.addEventListener("click", async () => {
+    const cleaned = cleanTextForSpeech(ttsText.value.trim());
+    if (!cleaned) {
+      showToast("📝 Ketik atau tempel teks dulu di kotak atas.");
+      ttsText.focus();
+      return;
+    }
+    if (cleaned.length > 450) {
+      showToast("⚠️ Untuk download MP3, maksimal 450 karakter sekali buat ya!");
+      return;
+    }
+
+    ttsDownloadBtn.disabled = true;
+    ttsDownloadBtn.textContent = "⏳ Membuat file MP3...";
+    ttsStatus.textContent = "⏳ Mengubah teks jadi file MP3...";
+
+    try {
+      const res = await fetch(WORKER_API_BASE + "/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleaned, rate: ttsRate || 1.0 })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || ("HTTP_" + res.status));
+      }
+      const blob = await res.blob();
+      if (lastTtsDownloadUrl) URL.revokeObjectURL(lastTtsDownloadUrl);
+      lastTtsDownloadUrl = URL.createObjectURL(blob);
+
+      ttsAudioBox.replaceChildren();
+      const audioEl = document.createElement("audio");
+      audioEl.controls = true;
+      audioEl.src = lastTtsDownloadUrl;
+      audioEl.style.width = "100%";
+      ttsAudioBox.appendChild(audioEl);
+
+      const a = document.createElement("a");
+      a.href = lastTtsDownloadUrl;
+      a.download = "bhey-suara-" + Date.now() + ".mp3";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      ttsStatus.textContent = "✅ MP3 siap! (Jika di Telegram HP tidak otomatis terunduh, buka BHEY-AI lewat Chrome HP/Laptop).";
+      showToast("📥 File .mp3 berhasil dibuat!");
+    } catch (err) {
+      ttsStatus.textContent = "❌ Gagal membuat MP3 (" + (err.message || "Error") + ").";
+    } finally {
+      ttsDownloadBtn.disabled = false;
+      ttsDownloadBtn.textContent = "📥 Download Suara (.mp3)";
+    }
   });
 
   renderGifThumbs();
