@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#0a0a1a">
   <title>BHEY-AI — Ngobrol, Create & Chill</title>
   <link rel="icon" type="image/jpeg" href="https://vitvicstudio-creator.github.io/bhey/bhey-logo.jpeg" />
-  
+  <link rel="icon" type="image/jpeg" href="bhey-ai-splash.jpeg">
+  <link rel="apple-touch-icon" href="bhey-ai-splash.jpeg">
 
   <!-- Integrasi Resmi Telegram Mini App -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -685,6 +686,7 @@
     <div class="logo">BHEY<span>-AI</span></div>
     <div class="tagline">Your Santai AI Buddy — Ngobrol, Create & Chill</div>
   </header>
+
   <!-- Pintu Penghubung ke BHEY Web Studio -->
   <div style="margin: 12px auto; text-align: center; max-width: 480px; padding: 0 12px;">
     <a href="https://vitvicstudio-creator.github.io/bhey-web-studio/"
@@ -952,7 +954,7 @@
     </div>
 
     <button class="download" id="ttsDownloadBtn" type="button" style="width:100%; margin-top:10px;">
-      📥 Download Suara (.mp3)
+      📥 Download Suara (.mp3) · 1 Energy
     </button>
     <div id="ttsAudioBox" style="margin-top:12px;"></div>
 
@@ -2220,12 +2222,12 @@
     }
 
     if (userText === "/vip bheyvip2027") {
-       chatInput.value = "";
-       energy += 100;
-       renderEnergy();
-       showToast("👑 Mode VIP Panglima: +100 Energy (Bebas Iklan)!");
-       return;
-     }
+      chatInput.value = "";
+      energy += 100;
+      renderEnergy();
+      showToast("👑 Mode VIP Panglima: +100 Energy (Bebas Iklan)!");
+      return;
+    }
 
     const usingBonus = chatBonus;
     if (!usingBonus && energy < CHAT_COST) {
@@ -2829,6 +2831,7 @@
     ttsStatus.textContent = "⏹️ Suara dihentikan.";
   });
 
+  const TTS_DL_COST = 1;
   const ttsDownloadBtn = document.getElementById("ttsDownloadBtn");
   const ttsAudioBox = document.getElementById("ttsAudioBox");
   let lastTtsDownloadUrl = null;
@@ -2844,6 +2847,13 @@
       showToast("⚠️ Untuk download MP3, maksimal 450 karakter sekali buat ya!");
       return;
     }
+    if (energy < TTS_DL_COST) {
+      showToast('⚡ Energy belum cukup. Tekan "Isi Energy +5".');
+      return;
+    }
+
+    energy -= TTS_DL_COST;
+    renderEnergy();
 
     ttsDownloadBtn.disabled = true;
     ttsDownloadBtn.textContent = "⏳ Membuat file MP3...";
@@ -2878,12 +2888,14 @@
       a.remove();
 
       ttsStatus.textContent = "✅ MP3 siap! (Jika di Telegram HP tidak otomatis terunduh, buka BHEY-AI lewat Chrome HP/Laptop).";
-      showToast("📥 File .mp3 berhasil dibuat!");
+      showToast("📥 File .mp3 berhasil dibuat! (-1⚡)");
     } catch (err) {
-      ttsStatus.textContent = "❌ Gagal membuat MP3 (" + (err.message || "Error") + ").";
+      energy += TTS_DL_COST;
+      renderEnergy();
+      ttsStatus.textContent = "❌ Gagal membuat MP3 (" + (err.message || "Error") + "). Energy dikembalikan.";
     } finally {
       ttsDownloadBtn.disabled = false;
-      ttsDownloadBtn.textContent = "📥 Download Suara (.mp3)";
+      ttsDownloadBtn.textContent = "📥 Download Suara (.mp3) · " + TTS_DL_COST + " Energy";
     }
   });
 
